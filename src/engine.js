@@ -492,7 +492,7 @@ var APP = (function () {
     var sh = '';
     for (var i = 0; i < Math.min(state.step, e.steps.length); i++) {
       var st = e.steps[i];
-      sh += '<div class="step ' + (i === state.step - 1 ? 'cur' : 'done') + '"><div class="st"><span class="no">ΒΗΜΑ ' + (i + 1) + '</span><h4>' + st.title + '</h4></div><div class="body">' + st.body(pr, r) + '</div></div>';
+      sh += '<div class="step ' + (i === state.step - 1 ? 'cur' : 'done') + '"><div class="st"><span class="no">ΒΗΜΑ ' + (i + 1) + '</span><h4>' + (typeof st.title === 'function' ? st.title(pr, r) : st.title) + '</h4></div><div class="body">' + st.body(pr, r) + '</div></div>';
     }
     $('#steps').innerHTML = sh;
     $('#resbox').innerHTML = state.step >= e.steps.length && e.result ? '<div class="result"><h3>Αποτέλεσμα</h3>' + e.result(pr, r) + '</div>' : '';

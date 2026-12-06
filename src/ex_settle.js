@@ -91,6 +91,20 @@ function layerPanel(o) {
   return h + SVG.close();
 }
 
+/* Comment on an unacceptable angular distortion i > 1/lim: the least strict Bjerrum (1963) level (not stricter than 1/lim) that i exceeds */
+function distortionComment(i, lim) {
+  var a = 'η i = 1/' + fmt(1 / i, 0), lv = [
+    [150, 'Στο 1/150, κατά Bjerrum (1963), αναμένονται σημαντικές ρωγμές σε τοιχοπληρώσεις και τοιχοποιίες και κίνδυνος δομικής βλάβης. Η γειτονική κατασκευή θα υποστεί βλάβες.'],
+    [300, 'Στο 1/300, κατά Bjerrum (1963), εμφανίζονται οι πρώτες ρωγμές σε τοιχοπληρώσεις.'],
+    [500, 'Κατά Bjerrum (1963), το 1/500 είναι το ασφαλές όριο για κτήρια όπου δεν επιτρέπονται ρωγμές.']];
+  for (var k = 0; k < lv.length; k++) {
+    var L = lv[k][0];
+    if (L > lim || i <= 1 / L) continue;
+    return (L === lim ? a + ' ξεπερνά το όριο 1/' + lim + ' της εκφώνησης. ' : a + ' ξεπερνά όχι μόνο το όριο 1/' + lim + ' της εκφώνησης αλλά και το 1/' + L + '. ') + lv[k][1];
+  }
+  return a + ' ξεπερνά το όριο 1/' + lim + ' της εκφώνησης.';
+}
+
 /* ===================== ΑΣΚΗΣΗ 1 ===================== */
 EX.push({
   id: 's1', num: 1, group: GRP_EL, source: 'Άσκηση 1',
@@ -145,7 +159,7 @@ EX.push({
           ['B\' = 5\\unit{m},\\; L\' = 10\\unit{m},\\quad \\frac{L\'}{B\'} = 2,\\quad \\frac{z}{B\'} = ' + fmt(r.zB, 1)],
           ['f = ' + fmt(r.fB, 3) + ' \\Rightarrow I_B = 2\\cdot f = \\hl{' + fmt(r.IB, 2) + '}'],
           ['S_B = \\frac{q\\,B\'}{E}\\,I_B = ' + fmt(q.q * 5 / (q.E * 1000), 4) + '\\times ' + fmt(r.IB, 2) + ' = \\hl{' + fmt(r.SB * 1000, 0) + '\\unit{mm}}']
-        ]) + note('Σημειώσεις: f ≈ 0.47, I<sub>B</sub> = 0.94, S<sub>B</sub> = 59 mm.');
+        ]);
       }
     },
     {
@@ -158,7 +172,7 @@ EX.push({
           ['I_3:\\; B\' = L\' = 5,\\; \\frac{L\'}{B\'} = 1,\\; \\frac{z}{B\'} = ' + fmt(r.zB, 1) + ' \\Rightarrow f_3 = ' + fmt(r.f3, 3)],
           ['I_Γ = 2\\,(' + fmt(r.f2, 3) + ' - ' + fmt(r.f3, 3) + ') = \\hl{' + fmt(r.IG, 3) + '}'],
           ['S_Γ = \\frac{q\\,B\'}{E}\\,I_Γ = ' + fmt(q.q * 5 / (q.E * 1000), 4) + '\\times ' + fmt(r.IG, 3) + ' = \\hl{' + fmt(r.SG * 1000, 0) + '\\unit{mm}}']
-        ]) + note('Σημειώσεις: f<sub>2</sub> ≈ 0.48, f<sub>3</sub> ≈ 0.39, I<sub>Γ</sub> = 0.18, S<sub>Γ</sub> = 11 mm.');
+        ]);
       }
     },
     {
@@ -169,16 +183,16 @@ EX.push({
         return eqs([
           ['ΔS_{ΒΓ} = S_B - S_Γ = ' + fmt(r.SB * 1000, 0) + ' - ' + fmt(r.SG * 1000, 0) + ' = \\hl{' + fmt(r.dS * 1000, 0) + '\\unit{mm}}'],
           ['i = \\frac{ΔS_{ΒΓ}}{L_{ΒΓ}} = \\frac{' + fmt(r.dS * 1000, 0) + '}{5000} \\approx \\hl{\\frac{1}{' + fmt(1 / r.i, 0) + '}} ' + (ok ? '\\le' : '\\gg') + ' \\frac{1}{' + q.ilim + '}']
-        ]) + p(ok ? '<b style="color:var(--ok)">Αποδεκτή</b> γωνιακή παραμόρφωση.' : '<b style="color:var(--warn)">Μη αποδεκτή:</b> το όριο 1/500 αντιστοιχεί σε έναρξη ρηγμάτωσης τοιχοποιίας. Η γειτονική κατασκευή θα υποστεί βλάβες.');
+        ]) + p(ok ? '<b style="color:var(--ok)">Αποδεκτή</b> γωνιακή παραμόρφωση.' : '<b style="color:var(--warn)">Μη αποδεκτή:</b> ' + distortionComment(r.i, q.ilim));
       }
     },
     {
-      title: 'Μέγιστο φορτίο q ώστε i ≤ 1/' + '500', hl: ['B', 'Γ'],
+      title: function (q) { return 'Μέγιστο φορτίο q ώστε i ≤ 1/' + q.ilim; }, hl: ['B', 'Γ'],
       body: function (q, r) {
         return p('Οι καθιζήσεις είναι ανάλογες του q, άρα:') + eqs([
-          ['\\frac{1}{' + q.ilim + '} = \\frac{ΔS_{ΒΓ}}{L_{ΒΓ}} = \\frac{q\\,B\'\\,(I_B - I_Γ)}{E\\,L_{ΒΓ}} = \\frac{q\\times 5\\times(' + fmt(r.IB, 2) + ' - ' + fmt(r.IG, 2) + ')}{' + fmt(q.E * 1000, 0) + '\\times 5}'],
+          ['\\frac{1}{' + q.ilim + '} = \\frac{ΔS_{ΒΓ}}{L_{ΒΓ}} = \\frac{q\\,B\'\\,(I_B - I_Γ)}{E\\,L_{ΒΓ}} = \\frac{q\\times 5\\times(' + fmt(r.IB, 3) + ' - ' + fmt(r.IG, 3) + ')}{' + fmt(q.E * 1000, 0) + '\\times 5}'],
           ['\\Rightarrow q_{max} = \\hl{' + fmt(r.qmax, 1) + '\\unit{kPa}}']
-        ]) + note('Σημειώσεις: q = 10/0.48 ≈ 20.8 kPa. Πρακτικά: τόσο μικρό φορτίο σημαίνει ότι η εύκαμπτη κοιτόστρωση δίπλα σε υφιστάμενο κτήριο δεν είναι κατάλληλη λύση.');
+        ]) + note('Πρακτικά: τόσο μικρό φορτίο σημαίνει ότι η εύκαμπτη κοιτόστρωση δίπλα σε υφιστάμενο κτήριο δεν είναι κατάλληλη λύση.');
       }
     }
   ],
@@ -194,7 +208,7 @@ EX.push({
     table(['Βάθος', 'Μέτρο ελαστικότητας'], [['0 – 6 m', m('E_1 = 2\\unit{MPa}')], ['6 – 12 m', m('E_2 = 4\\unit{MPa}')]]) +
     p('Οι υπολογισμοί να γίνουν στο κέντρο του θεμελίου με τις ελαστικές λύσεις (Διάγραμμα 2).'),
   givens: [
-    { key: 'P', label: 'Συνολικό φορτίο P', unit: 'kN', value: 900, min: 300, max: 3000, step: 50 },
+    { key: 'P', label: 'Συνολικό φορτίο P (g ≈ 10 m/s²)', unit: 'kN', value: 900, min: 300, max: 3000, step: 50 },
     { key: 'B', label: 'Πλευρά θεμελίου B', unit: 'm', value: 3, min: 1.5, max: 6, step: 0.5, dec: 1 },
     { key: 'E1', label: 'E₁ (0–6 m)', unit: 'MPa', value: 2, min: 1, max: 20, step: 0.5, dec: 1 },
     { key: 'E2', label: 'E₂ (6–12 m)', unit: 'MPa', value: 4, min: 1, max: 40, step: 0.5, dec: 1 },
@@ -209,8 +223,14 @@ EX.push({
   },
   figure: function (q, r, step) {
     var sec = sectionFig({ Wm: 14, Dm: 13.5, s: 20, layers: [{ z1: 0, z2: 6, type: 'sand', label: 'E₁ = ' + fmt(q.E1, 1) + ' MPa', k: 'L1' }, { z1: 6, z2: 12, type: 'clay', label: 'E₂ = ' + fmt(q.E2, 1) + ' MPa', k: 'L2' }, { z1: 12, z2: 13.5, type: 'rock', label: 'Ασυμπίεστο έδαφος' }],
-      foot: { x1: 7 - q.B / 2, x2: 7 + q.B / 2, Df: 0, label: 'B = ' + fmt(q.B, 1) + ' m' }, udl: 'q = ' + fmt(r.qq, 0) + ' kPa', ticks: [0, 6, 12], sink: step >= 4 ? 14 : 0,
-      extra: function (X, Y) { return step >= 0 ? '<g data-k="c1">' + SVG.rect(X(7 - q.B / 2), Y(0), q.B / 2 * 20, q.B / 2 * 20, 'fill-blue') + SVG.label(X(7 - q.B / 4), Y(q.B / 4) + 4, 'B/2', 'math') + '</g>' : ''; } });
+      foot: { x1: 7 - q.B / 2, x2: 7 + q.B / 2, Df: 0, label: 'B = ' + fmt(q.B, 1) + ' m' }, udl: 'q = ' + fmt(r.qq, 0) + ' kPa', ticks: [0, 6, 12], sink: step >= 4 ? 14 : 0, mt: 124,
+      /* plan inset above ground (schematic, fixed size): the centre is the common corner of 4 squares B' = B/2 */
+      extra: function () {
+        var x0 = 84, y0 = 28, P = 60, h = SVG.text(x0 + P / 2, y0 - 9, 'Κάτοψη θεμελίου', 'lbl-muted', 'text-anchor="middle"') + SVG.rect(x0, y0, P, P, 'conc');
+        h += '<g data-k="c1">' + SVG.rect(x0 + P / 2, y0, P / 2, P / 2, 'fill-blue') + SVG.label(x0 + 3 * P / 4, y0 + P / 4 + 4, 'B′', 'math') + '</g>';
+        h += SVG.line(x0 + P / 2, y0, x0 + P / 2, y0 + P, 'thin dash') + SVG.line(x0, y0 + P / 2, x0 + P, y0 + P / 2, 'thin dash') + SVG.circle(x0 + P / 2, y0 + P / 2, 4, 'pt');
+        return h + SVG.text(x0 + P / 2, y0 + P + 17, 'B′ = B/2 = ' + fmt(q.B / 2, 2) + ' m', 'lbl-muted', 'text-anchor="middle"');
+      } });
     var dm = 2;
     var panel = layerPanel({ s: 20, Dm: 12, zb: 6, tick: 2, items: [
       { k: 'c1', z1: 0, z2: 6, cls: 'fill-blue', label: 'E₁', sub: 'z/B\' = ' + fmt(6 / r.b, 1), res: 'Δh₁ = ' + fmt(r.dh1 * 1000, 0) + ' mm' },
@@ -228,7 +248,7 @@ EX.push({
     },
     {
       title: 'Συμπίεση 1ου στρώματος (z = 6 m, E₁)', hl: ['c1', 'L1'],
-      body: function (q, r) { return eqs([['\\frac{L}{B} = 1,\\quad \\frac{z}{B\'} = \\frac{6}{' + fmt(r.b, 2) + '} = ' + fmt(6 / r.b, 1) + ' \\Rightarrow I_1 = ' + fmt(r.f1, 3)], ['Δh_1 = 4\\cdot\\frac{' + fmt(r.qq, 0) + '\\times ' + fmt(r.b, 2) + '}{' + fmt(q.E1 * 1000, 0) + '}\\times ' + fmt(r.f1, 3) + ' = \\hl{' + fmt(r.dh1 * 1000, 0) + '\\unit{mm}}']]) + note('Σημειώσεις: I = 0.4 (διάγραμμα) → Δh₁ = 120 mm.'); }
+      body: function (q, r) { return eqs([['\\frac{L}{B} = 1,\\quad \\frac{z}{B\'} = \\frac{6}{' + fmt(r.b, 2) + '} = ' + fmt(6 / r.b, 1) + ' \\Rightarrow I_1 = ' + fmt(r.f1, 3)], ['Δh_1 = 4\\cdot\\frac{' + fmt(r.qq, 0) + '\\times ' + fmt(r.b, 2) + '}{' + fmt(q.E1 * 1000, 0) + '}\\times ' + fmt(r.f1, 3) + ' = \\hl{' + fmt(r.dh1 * 1000, 0) + '\\unit{mm}}']]); }
     },
     {
       title: 'Συμπίεση 2ου στρώματος: αρχή διαστρωμάτωσης', hl: ['c2', 'c3', 'L2'],
@@ -239,17 +259,17 @@ EX.push({
           ['Δh_{2,α}:\\; \\frac{z}{B\'} = ' + fmt(12 / r.b, 1) + ' \\Rightarrow I = ' + fmt(r.f2a, 3) + ',\\quad Δh_{2,α} = 4\\cdot\\frac{' + fmt(r.qq, 0) + '\\times ' + fmt(r.b, 2) + '}{' + fmt(q.E2 * 1000, 0) + '}\\times ' + fmt(r.f2a, 3) + ' = ' + fmt(r.dh2a * 1000, 1) + '\\unit{mm}'],
           ['Δh_{2,β}:\\; \\frac{z}{B\'} = ' + fmt(6 / r.b, 1) + ' \\Rightarrow I = ' + fmt(r.f2b, 3) + ',\\quad Δh_{2,β} = ' + fmt(r.dh2b * 1000, 1) + '\\unit{mm}'],
           ['Δh_2 = ' + fmt(r.dh2a * 1000, 1) + ' - ' + fmt(r.dh2b * 1000, 1) + ' = \\hl{' + fmt(r.dh2 * 1000, 1) + '\\unit{mm}}']
-        ]) + note('Σημειώσεις: I = 0.45 και 0.40 → Δh₂ = 67.5 − 60 = 7.5 mm.');
+        ]);
       }
     },
     {
       title: 'Καθίζηση στο κέντρο (εύκαμπτο)', hl: ['c1', 'c2', 'c3'],
-      body: function (q, r) { return eq('S = Δh_1 + Δh_2 = ' + fmt(r.dh1 * 1000, 0) + ' + ' + fmt(r.dh2 * 1000, 1) + ' = \\hl{' + fmt(r.S * 1000, 0) + '\\unit{mm}}', 'σημειώσεις: 127.5 mm'); }
+      body: function (q, r) { return eq('S = Δh_1 + Δh_2 = ' + fmt(r.dh1 * 1000, 0) + ' + ' + fmt(r.dh2 * 1000, 1) + ' = \\hl{' + fmt(r.S * 1000, 0) + '\\unit{mm}}'); }
     },
     {
       title: 'Διόρθωση ακαμψίας', hl: ['foot'],
       cap: 'Το άκαμπτο θεμέλιο καθιζάνει ομοιόμορφα, περίπου 75–80 % της καθίζησης του κέντρου του εύκαμπτου.',
-      body: function (q, r) { return eq('S_{rigid} \\approx ' + fmt(q.rig, 2) + '\\cdot S = ' + fmt(q.rig, 2) + '\\times ' + fmt(r.S * 1000, 0) + ' = \\hl{' + fmt(r.Sr * 1000, 0) + '\\unit{mm}}', 'σημειώσεις: 96 mm'); }
+      body: function (q, r) { return eq('S_{rigid} \\approx ' + fmt(q.rig, 2) + '\\cdot S = ' + fmt(q.rig, 2) + '\\times ' + fmt(r.S * 1000, 0) + ' = \\hl{' + fmt(r.Sr * 1000, 0) + '\\unit{mm}}'); }
     }
   ],
   result: function (q, r) { return '<div class="big">' + m('S_{rigid} \\approx ' + fmt(r.Sr * 1000, 0) + '\\unit{mm}') + '</div><p>Το μαλακό επιφανειακό στρώμα (E₁) δίνει το ' + fmt(100 * r.dh1 / r.S, 0) + ' % της καθίζησης.</p>'; }
@@ -293,7 +313,7 @@ EX.push({
     },
     {
       title: 'Συμπίεση 1ου στρώματος (0 – 4 m, E₁)', hl: ['c1', 'L1'],
-      body: function (q, r) { return eqs([['\\frac{z}{B\'} = \\frac{4}{' + fmt(r.b, 1) + '} = ' + fmt(4 / r.b, 1) + ' \\Rightarrow I_1 = ' + fmt(r.I1, 3)], ['Δh_1 = \\frac{' + fmt(q.q, 0) + '\\times ' + fmt(r.b, 1) + '}{' + fmt(q.E1 * 1000, 0) + '}\\cdot 2\\cdot ' + fmt(r.I1, 3) + ' = \\hl{' + fmt(r.dh1 * 1000, 0) + '\\unit{mm}}']]) + note('Τιμή από το Διάγραμμα 2 (καμπύλη L/B = ∞). Η κλειστή λύση Steinbrenner για ν = 0.3 δίνει ' + fmt(r.I1x, 2) + '· διατηρούμε την τιμή του διαγράμματος όπως στις σημειώσεις.'); }
+      body: function (q, r) { return eqs([['\\frac{z}{B\'} = \\frac{4}{' + fmt(r.b, 1) + '} = ' + fmt(4 / r.b, 1) + ' \\Rightarrow I_1 = ' + fmt(r.I1, 3)], ['Δh_1 = \\frac{' + fmt(q.q, 0) + '\\times ' + fmt(r.b, 1) + '}{' + fmt(q.E1 * 1000, 0) + '}\\cdot 2\\cdot ' + fmt(r.I1, 3) + ' = \\hl{' + fmt(r.dh1 * 1000, 0) + '\\unit{mm}}']]) + note('Τιμή από το Διάγραμμα 2 (καμπύλη L/B = ∞). Η κλειστή λύση Steinbrenner για ν = 0.3 δίνει ' + fmt(r.I1x, 2) + '· στη λύση χρησιμοποιείται η τιμή του διαγράμματος.'); }
     },
     {
       title: 'Συμπίεση 2ου στρώματος (4 – 12 m, E₂): αρχή διαστρωμάτωσης', hl: ['c2', 'c3', 'L2'],
@@ -301,7 +321,7 @@ EX.push({
     },
     {
       title: 'Συνολική καθίζηση και διόρθωση ακαμψίας', hl: ['foot'],
-      body: function (q, r) { return eqs([['S_{flex} = Δh_1 + Δh_2 = ' + fmt(r.dh1 * 1000, 0) + ' + ' + fmt(r.dh2 * 1000, 0) + ' = ' + fmt(r.S * 1000, 0) + '\\unit{mm}'], ['S_{rigid} \\approx ' + fmt(q.rig * 100, 0) + '\\%\\cdot S_{flex} = \\hl{' + fmt(r.Sr * 1000, 0) + '\\unit{mm}}']]) + note('Σημειώσεις: 36 + 14 = 50 mm, άκαμπτο 80 % → 40 mm.'); }
+      body: function (q, r) { return eqs([['S_{flex} = Δh_1 + Δh_2 = ' + fmt(r.dh1 * 1000, 0) + ' + ' + fmt(r.dh2 * 1000, 0) + ' = ' + fmt(r.S * 1000, 0) + '\\unit{mm}'], ['S_{rigid} \\approx ' + fmt(q.rig * 100, 0) + '\\%\\cdot S_{flex} = \\hl{' + fmt(r.Sr * 1000, 0) + '\\unit{mm}}']]); }
     }
   ],
   result: function (q, r) { return '<div class="big">' + m('S_{rigid} \\approx ' + fmt(r.Sr * 1000, 0) + '\\unit{mm}') + '</div>'; }
@@ -706,12 +726,12 @@ EX.push({
       title: 'Συμπίεση υποστρωμάτων αργίλου Α, Β, Γ', hl: ['A', 'B', 'Γ', 'clay'],
       body: function (q, r) {
         return table(['Στρώμα', 'z κάτω από θεμελίωση (m)', m('σ\'_{v0}') + ' (kPa)', m('Δσ') + ' (kPa)', 'Δh (mm)'], r.clay.map(function (l) { return [l.name + ' (βάθος ' + l.depth + ' m)', l.z, fmt(l.s0, 0), fmt(l.ds, 1), fmt(l.dh, 1)]; })) +
-          eq('S_{c,clay} = \\sum Δh = \\hl{' + fmt(r.Sc, 0) + '\\unit{mm}}') + note('Σημειώσεις: Δσ = 52.12, 38.4, 29.9 kPa → Δh = 43, 25, 15 mm (Σ = 83 mm). Η πρώτη τιμή Δσ είναι αριθμητικό λάθος: 8640/13² = 51.1 kPa.');
+          eq('S_{c,clay} = \\sum Δh = \\hl{' + fmt(r.Sc, 0) + '\\unit{mm}}');
       }
     },
     {
       title: 'Συνολική συμπίεση αργίλου (άμεση + στερεοποίησης)', hl: ['clay'],
-      body: function (q, r) { return eqs([['S_{i,clay} = 0.10\\,S_{c,clay} = ' + fmt(r.Si_clay, 1) + '\\unit{mm}'], ['S_{clay} = 1.1\\times ' + fmt(r.Sc, 0) + ' = \\hl{' + fmt(r.Sclay, 0) + '\\unit{mm}}']]) + note('Σημειώσεις: 1.1 · (43 + 25 + 15) = 91 mm.'); }
+      body: function (q, r) { return eqs([['S_{i,clay} = 0.10\\,S_{c,clay} = ' + fmt(r.Si_clay, 1) + '\\unit{mm}'], ['S_{clay} = 1.1\\times ' + fmt(r.Sc, 0) + ' = \\hl{' + fmt(r.Sclay, 0) + '\\unit{mm}}']]); }
     },
     {
       title: 'Άμμος: διάγραμμα Iz (τετραγωνικό θεμέλιο)', hl: ['Δ', 'Ε', 'Iz', 'sand'],
@@ -720,7 +740,7 @@ EX.push({
     },
     {
       title: 'Άμεση συμπίεση άμμου και σύνολο', hl: ['sand', 'foot'],
-      body: function (q, r) { return eqs([['S_{sand} = C_1\\,C_2\\,ΔP\\,\\sum\\frac{I_{z,i}}{E_i}\\,Δz = ' + fmt(q.C1, 2) + '\\times 1\\times ' + fmt(r.dP, 0) + '\\times\\frac{3}{' + fmt(q.Es * 1000, 0) + '}\\times(' + fmt(r.sand[0].Iz, 2) + ' + ' + fmt(r.sand[1].Iz, 2) + ') = \\hl{' + fmt(r.Ssand, 1) + '\\unit{mm}}'], ['S_{total} = S_{clay} + S_{sand} = ' + fmt(r.Sclay, 0) + ' + ' + fmt(r.Ssand, 1) + ' = \\hl{' + fmt(r.Stot, 0) + '\\unit{mm}}']]) + note('Σημειώσεις: S(άμμου) = 32.4 mm.'); }
+      body: function (q, r) { return eqs([['S_{sand} = C_1\\,C_2\\,ΔP\\,\\sum\\frac{I_{z,i}}{E_i}\\,Δz = ' + fmt(q.C1, 2) + '\\times 1\\times ' + fmt(r.dP, 0) + '\\times\\frac{3}{' + fmt(q.Es * 1000, 0) + '}\\times(' + fmt(r.sand[0].Iz, 2) + ' + ' + fmt(r.sand[1].Iz, 2) + ') = \\hl{' + fmt(r.Ssand, 1) + '\\unit{mm}}'], ['S_{total} = S_{clay} + S_{sand} = ' + fmt(r.Sclay, 0) + ' + ' + fmt(r.Ssand, 1) + ' = \\hl{' + fmt(r.Stot, 0) + '\\unit{mm}}']]); }
     }
   ],
   result: function (q, r) { return '<div class="big">' + m('S_{clay} \\approx ' + fmt(r.Sclay, 0) + '\\unit{mm},\\quad S_{sand} \\approx ' + fmt(r.Ssand, 1) + '\\unit{mm}') + '</div>'; }
@@ -772,7 +792,7 @@ EX.push({
   steps: [
     {
       title: 'Γεωμετρία Schmertmann για λωρίδα', hl: ['foot'],
-      body: function (q, r) { return eqs([['z_{max} = 4B = 12\\unit{m},\\quad z(I_{z,max}) = B/2 \\to \\text{για λωρίδα } z = B = 3\\unit{m}'], ['ΔP = q - γ D_f = ' + fmt(q.q, 0) + ' - 0 = \\hl{' + fmt(r.dP, 0) + '\\unit{kPa}}', 'επιφανειακή θεμελίωση']]) + note('Στις σημειώσεις αναφέρεται "το βάθος του Iz,max βρίσκεται σε B/2 = 1.5 m" αλλά οι τιμές του πίνακα αντιστοιχούν σωστά στο διάγραμμα λωρίδας (κορυφή σε z = B = 3 m).') + note('Για επιφανειακή θεμελίωση (D<sub>f</sub> = 0) η σχέση του Schmertmann δίνει C<sub>1</sub> = 1 − 0.5·q/(q̄ − q) = 1.0. Η τιμή C<sub>1</sub> = ' + fmt(q.C1, 1) + ' είναι δεδομένο της εκφώνησης και όχι αποτέλεσμα της σχέσης· σε πραγματικό πρόβλημα με D<sub>f</sub> = 0 λαμβάνεται C<sub>1</sub> = 1.'); }
+      body: function (q, r) { return eqs([['z_{max} = 4B = 12\\unit{m},\\quad z(I_{z,max}) = B/2 \\to \\text{για λωρίδα } z = B = 3\\unit{m}'], ['ΔP = q - γ D_f = ' + fmt(q.q, 0) + ' - 0 = \\hl{' + fmt(r.dP, 0) + '\\unit{kPa}}', 'επιφανειακή θεμελίωση']]) + note('Για επιφανειακή θεμελίωση (D<sub>f</sub> = 0) η σχέση του Schmertmann δίνει C<sub>1</sub> = 1 − 0.5·q/(q̄ − q) = 1.0. Η τιμή C<sub>1</sub> = ' + fmt(q.C1, 1) + ' είναι δεδομένο της εκφώνησης και όχι αποτέλεσμα της σχέσης· σε πραγματικό πρόβλημα με D<sub>f</sub> = 0 λαμβάνεται C<sub>1</sub> = 1.'); }
     },
     {
       title: 'Μέση qc ανά στρώμα και E = x·qc', hl: ['qc'],
@@ -792,7 +812,7 @@ EX.push({
     },
     {
       title: 'Άθροιση και καθίζηση', hl: r_hl_all(8),
-      body: function (q, r) { return eqs([['S = C_1\\,C_2\\sum\\frac{ΔP\\,Δz\\,I_{z,i}}{E_i} = ' + fmt(q.C1, 2) + '\\times ' + fmt(q.C2, 2) + '\\times ' + fmt(r.sum, 2) + ' = \\hl{' + fmt(r.S, 1) + '\\unit{mm}}']]) + note('<b>Απόκλιση από τις σημειώσεις:</b> εκεί οι όροι του πίνακα (2.63, 3.83, …, Σ = 14.74) αντιστοιχούν σε ΔP ≈ 45 kPa, δηλαδή ο C₁ = 0.9 εφαρμόστηκε δύο φορές (S = 0.9 · 14.74 = 13.26 mm). Με ΔP = 50 kPa η σωστή τιμή είναι Σ = ' + fmt(r.sum, 2) + ' mm και S = ' + fmt(r.S, 1) + ' mm.'); }
+      body: function (q, r) { return eqs([['S = C_1\\,C_2\\sum\\frac{ΔP\\,Δz\\,I_{z,i}}{E_i} = ' + fmt(q.C1, 2) + '\\times ' + fmt(q.C2, 2) + '\\times ' + fmt(r.sum, 2) + ' = \\hl{' + fmt(r.S, 1) + '\\unit{mm}}']]); }
     }
   ],
   result: function (q, r) { return '<div class="big">' + m('S \\approx ' + fmt(r.S, 1) + '\\unit{mm}') + '</div><p>Μικρή καθίζηση: οι στρώσεις 5–6 με υψηλή qc (≈ 10 MPa) συμπιέζονται ελάχιστα παρά το σημαντικό Iz.</p>'; }
@@ -850,29 +870,29 @@ EX.push({
     },
     {
       title: 'Άργιλος, υπόστρωμα Α (8 – 10 m)', hl: ['A', 'clay'],
-      body: function (q, r) { var l = r.clay[0]; return eqs([['Δσ_A = \\frac{q_{app,net}\\,B\\,L}{(B+z)(L+z)} = \\frac{' + fmt(r.qnet, 0) + '\\times 12^2}{(12+' + l.z + ')^2} = \\hl{' + fmt(l.ds, 1) + '\\unit{kPa}}', 'z = ' + l.z + ' m κάτω από τη θεμελίωση'], ['σ\'_{v,A} = γ_κ\\,' + l.depth + ' - γ_w\\,' + l.depth + ' = \\hl{' + fmt(l.s0, 0) + '\\unit{kPa}}'], ['Δh_A = \\frac{H}{1+e_0}\\,c_c\\,\\log\\frac{σ\'_{v,A}+Δσ_A}{σ\'_{v,A}} = \\frac{2}{2}\\times ' + fmt(q.cc, 2) + '\\times\\log\\frac{' + fmt(l.s0 + l.ds, 1) + '}{' + fmt(l.s0, 0) + '} = \\hl{' + fmt(l.dh, 1) + '\\unit{mm}}']]) + note('Σημειώσεις: Δσ ≈ 32 kPa, Δh_A = 13 mm.'); }
+      body: function (q, r) { var l = r.clay[0]; return eqs([['Δσ_A = \\frac{q_{app,net}\\,B\\,L}{(B+z)(L+z)} = \\frac{' + fmt(r.qnet, 0) + '\\times 12^2}{(12+' + l.z + ')^2} = \\hl{' + fmt(l.ds, 1) + '\\unit{kPa}}', 'z = ' + l.z + ' m κάτω από τη θεμελίωση'], ['σ\'_{v,A} = γ_κ\\,' + l.depth + ' - γ_w\\,' + l.depth + ' = \\hl{' + fmt(l.s0, 0) + '\\unit{kPa}}'], ['Δh_A = \\frac{H}{1+e_0}\\,c_c\\,\\log\\frac{σ\'_{v,A}+Δσ_A}{σ\'_{v,A}} = \\frac{2}{2}\\times ' + fmt(q.cc, 2) + '\\times\\log\\frac{' + fmt(l.s0 + l.ds, 1) + '}{' + fmt(l.s0, 0) + '} = \\hl{' + fmt(l.dh, 1) + '\\unit{mm}}']]); }
     },
     {
       title: 'Άργιλος, υπόστρωμα Β (10 – 12 m)', hl: ['B', 'clay'],
-      body: function (q, r) { var l = r.clay[1]; return eqs([['Δσ_B = \\frac{' + fmt(r.qnet, 0) + '\\times 12^2}{(12+' + l.z + ')^2} = \\hl{' + fmt(l.ds, 1) + '\\unit{kPa}}'], ['σ\'_{v,B} = 10\\times ' + l.depth + ' = \\hl{' + fmt(l.s0, 0) + '\\unit{kPa}}'], ['Δh_B = 1\\times ' + fmt(q.cc, 2) + '\\times\\log\\frac{' + fmt(l.s0 + l.ds, 1) + '}{' + fmt(l.s0, 0) + '} = \\hl{' + fmt(l.dh, 1) + '\\unit{mm}}']]) + note('Σημειώσεις: Δσ ≈ 26 kPa, Δh_B = 9 mm.'); }
+      body: function (q, r) { var l = r.clay[1]; return eqs([['Δσ_B = \\frac{' + fmt(r.qnet, 0) + '\\times 12^2}{(12+' + l.z + ')^2} = \\hl{' + fmt(l.ds, 1) + '\\unit{kPa}}'], ['σ\'_{v,B} = 10\\times ' + l.depth + ' = \\hl{' + fmt(l.s0, 0) + '\\unit{kPa}}'], ['Δh_B = 1\\times ' + fmt(q.cc, 2) + '\\times\\log\\frac{' + fmt(l.s0 + l.ds, 1) + '}{' + fmt(l.s0, 0) + '} = \\hl{' + fmt(l.dh, 1) + '\\unit{mm}}']]); }
     },
     {
       title: 'Τελική συμπίεση αργίλου', hl: ['clay'],
-      body: function (q, r) { return eqs([['S_{c,clay} = Δh_A + Δh_B = ' + fmt(r.Sc, 1) + '\\unit{mm}'], ['S_{clay} = \\text{άμεση} + \\text{στερεοποίησης} = 1.1\\times ' + fmt(r.Sc, 1) + ' = \\hl{' + fmt(r.Sclay, 1) + '\\unit{mm}}'], ['S_{i,clay} = 0.1\\times ' + fmt(r.Sc, 1) + ' = ' + fmt(r.Si_clay, 1) + '\\unit{mm}']]) + note('Σημειώσεις: 1.1 · (13 + 9) = 24.2 mm, άμεση 2.2 mm.'); }
+      body: function (q, r) { return eqs([['S_{c,clay} = Δh_A + Δh_B = ' + fmt(r.Sc, 1) + '\\unit{mm}'], ['S_{clay} = \\text{άμεση} + \\text{στερεοποίησης} = 1.1\\times ' + fmt(r.Sc, 1) + ' = \\hl{' + fmt(r.Sclay, 1) + '\\unit{mm}}'], ['S_{i,clay} = 0.1\\times ' + fmt(r.Sc, 1) + ' = ' + fmt(r.Si_clay, 1) + '\\unit{mm}']]); }
     },
     {
       title: 'Άμμος: Schmertmann (τετραγωνικό, μόνο 0 – 6 m κάτω από τη θεμελίωση)', hl: ['sand', 'Iz'],
       cap: 'Τετραγωνικό: Iz = 0.1 στη στάθμη θεμελίωσης και 0.6 σε B/2 = 6 m, ακριβώς στην κορυφή της αργίλου. Δύο στρώματα των 3 m.',
-      body: function (q, r) { return eqs([['I_z(z) = 0.1 + 0.5\\,\\frac{z}{6} \\Rightarrow I_{z1}(1.5) = \\hl{' + fmt(r.sand[0].Iz, 3) + '},\\quad I_{z2}(4.5) = \\hl{' + fmt(r.sand[1].Iz, 3) + '}'], ['S_{sand} = c_1\\,c_2\\,ΔP\\sum\\frac{I_{z,i}}{E_i}Δz = 0.9\\times 1\\times ' + fmt(r.qnet, 0) + '\\times\\left(\\frac{' + fmt(r.sand[0].Iz, 3) + '}{' + fmt(q.Es * 1000, 0) + '}\\times 3 + \\frac{' + fmt(r.sand[1].Iz, 3) + '}{' + fmt(q.Es * 1000, 0) + '}\\times 3\\right) = \\hl{' + fmt(r.Ssand, 1) + '\\unit{mm}}']]) + note('Σημειώσεις: Iz = 0.22 και 0.47 (γραφικά) → ≈ 30 mm.'); }
+      body: function (q, r) { return eqs([['I_z(z) = 0.1 + 0.5\\,\\frac{z}{6} \\Rightarrow I_{z1}(1.5) = \\hl{' + fmt(r.sand[0].Iz, 3) + '},\\quad I_{z2}(4.5) = \\hl{' + fmt(r.sand[1].Iz, 3) + '}'], ['S_{sand} = c_1\\,c_2\\,ΔP\\sum\\frac{I_{z,i}}{E_i}Δz = 0.9\\times 1\\times ' + fmt(r.qnet, 0) + '\\times\\left(\\frac{' + fmt(r.sand[0].Iz, 3) + '}{' + fmt(q.Es * 1000, 0) + '}\\times 3 + \\frac{' + fmt(r.sand[1].Iz, 3) + '}{' + fmt(q.Es * 1000, 0) + '}\\times 3\\right) = \\hl{' + fmt(r.Ssand, 1) + '\\unit{mm}}']]); }
     },
     {
       title: 'Άμεσες, στερεοποίησης και τελικές καθιζήσεις', hl: ['foot', 'sand', 'clay'],
-      body: function (q, r) { return eqs([['S_i = S_{sand} + S_{i,clay} = ' + fmt(r.Ssand, 1) + ' + ' + fmt(r.Si_clay, 1) + ' = \\hl{' + fmt(r.Si, 1) + '\\unit{mm}}', 'άμεσες (άμμος + άργιλος)'], ['S_t = S_{sand} + S_{clay} = ' + fmt(r.Ssand, 1) + ' + ' + fmt(r.Sclay, 1) + ' = \\hl{' + fmt(r.St, 1) + '\\unit{mm}}', 'τελικές'], ['S_c = S_t - S_i = \\hl{' + fmt(r.Sc, 1) + '\\unit{mm}}', 'καθιζήσεις στερεοποίησης']]) + note('Σημειώσεις: Si = 32.2 mm, St = 54.2 mm, Sc = 22 mm.'); }
+      body: function (q, r) { return eqs([['S_i = S_{sand} + S_{i,clay} = ' + fmt(r.Ssand, 1) + ' + ' + fmt(r.Si_clay, 1) + ' = \\hl{' + fmt(r.Si, 1) + '\\unit{mm}}', 'άμεσες (άμμος + άργιλος)'], ['S_t = S_{sand} + S_{clay} = ' + fmt(r.Ssand, 1) + ' + ' + fmt(r.Sclay, 1) + ' = \\hl{' + fmt(r.St, 1) + '\\unit{mm}}', 'τελικές'], ['S_c = S_t - S_i = \\hl{' + fmt(r.Sc, 1) + '\\unit{mm}}', 'καθιζήσεις στερεοποίησης']]); }
     },
     {
       title: 'Χρόνος για το ' + '90 % των τελικών καθιζήσεων', hl: ['clay'],
       cap: 'Μόνο η στερεοποίηση της αργίλου εξελίσσεται στον χρόνο: υπολογίζουμε πόσο από τα Sc χρειάζεται και τον αντίστοιχο βαθμό U.',
-      body: function (q, r) { return eqs([['S_{' + q.U90 + '} = ' + fmt(q.U90 / 100, 2) + '\\times S_t = ' + fmt(r.S90, 1) + '\\unit{mm} \\Rightarrow S_{' + q.U90 + '} - S_i = ' + fmt(r.need, 1) + '\\unit{mm}', 'αφαιρούμε τις άμεσες'], ['U = \\frac{' + fmt(r.need, 1) + '}{' + fmt(r.Sc, 1) + '} = \\hl{' + fmt(r.U * 100, 0) + '\\%} \\Rightarrow T_v = ' + fmt(r.Tv, 3), 'από την καμπύλη U–Tv'], ['t = \\frac{T_v\\,d^2}{c_v} = \\frac{' + fmt(r.Tv, 3) + '\\times 400^2}{' + fmt(q.cv, 2) + '} = ' + fmt(r.tdays, 0) + '\\unit{days} \\approx \\hl{' + fmt(r.tyrs, 0) + '\\unit{έτη}}', 'd = 4 m: μονή στράγγιση (αδιαπέρατο υπόβαθρο)']]) + note('Σημειώσεις: U ≈ 75 %, Tv = 0.52 (από διάγραμμα) → t ≈ 122 έτη. Η αναλυτική σχέση δίνει Tv = ' + fmt(GEO.Tv(0.75), 3) + ' για U = 75 %.') + note('Το 10 % άμεσης συμπίεσης της αργίλου προστίθεται στις άμεσες (S<sub>i</sub> = ' + fmt(r.Si, 1) + ' mm) και το ' + q.U90 + ' % των τελικών μετράται πάνω στο S<sub>i</sub> + S<sub>c</sub>. Ο βαθμός U = ' + fmt(r.U * 100, 0) + ' % αναφέρεται μόνο στην καθίζηση στερεοποίησης της αργίλου (' + fmt(r.Sc, 1) + ' mm), όχι στη συνολική καθίζηση.'); }
+      body: function (q, r) { return eqs([['S_{' + q.U90 + '} = ' + fmt(q.U90 / 100, 2) + '\\times S_t = ' + fmt(r.S90, 1) + '\\unit{mm} \\Rightarrow S_{' + q.U90 + '} - S_i = ' + fmt(r.need, 1) + '\\unit{mm}', 'αφαιρούμε τις άμεσες'], ['U = \\frac{' + fmt(r.need, 1) + '}{' + fmt(r.Sc, 1) + '} = \\hl{' + fmt(r.U * 100, 0) + '\\%} \\Rightarrow T_v = ' + fmt(r.Tv, 3), 'από την καμπύλη U–Tv'], ['t = \\frac{T_v\\,d^2}{c_v} = \\frac{' + fmt(r.Tv, 3) + '\\times 400^2}{' + fmt(q.cv, 2) + '} = ' + fmt(r.tdays, 0) + '\\unit{days} \\approx \\hl{' + fmt(r.tyrs, 0) + '\\unit{έτη}}', 'd = 4 m: μονή στράγγιση (αδιαπέρατο υπόβαθρο)']]) + note('Το 10 % άμεσης συμπίεσης της αργίλου προστίθεται στις άμεσες (S<sub>i</sub> = ' + fmt(r.Si, 1) + ' mm) και το ' + q.U90 + ' % των τελικών μετράται πάνω στο S<sub>i</sub> + S<sub>c</sub>. Ο βαθμός U = ' + fmt(r.U * 100, 0) + ' % αναφέρεται μόνο στην καθίζηση στερεοποίησης της αργίλου (' + fmt(r.Sc, 1) + ' mm), όχι στη συνολική καθίζηση.'); }
     }
   ],
   result: function (q, r) { return '<div class="big">' + m('S_t \\approx ' + fmt(r.St, 0) + '\\unit{mm},\\quad t_{' + q.U90 + '} \\approx ' + fmt(r.tyrs, 0) + '\\unit{έτη}') + '</div><p>Ο χρόνος στερεοποίησης είναι τεράστιος λόγω του μικρού cv και της μονής στράγγισης (d = 4 m): t ∝ d².</p>'; }
@@ -938,25 +958,25 @@ EX.push({
     },
     {
       title: '(α) Καθίζηση στο Ο ≤ ' + '10 cm', hl: ['O'],
-      body: function (q, r) { return eqs([['B\' = L\' = 6\\unit{m},\\; \\frac{L\'}{B\'} = 1,\\; \\frac{z}{B\'} = \\frac{60}{6} = 10 \\Rightarrow f = ' + fmt(r.fO, 3) + ',\\; I_O = 4f = \\hl{' + fmt(r.IO, 2) + '}'], ['S_{max} = \\frac{q\\,B\'}{E}\\,I_O \\Rightarrow q = \\frac{S_{max}\\,E}{B\'\\,I_O} = \\frac{' + fmt(q.Smax / 100, 2) + '\\times ' + fmt(q.E * 1000, 0) + '}{6\\times ' + fmt(r.IO, 2) + '} = \\hl{' + fmt(r.qa, 1) + '\\unit{kPa}}'], ['q_{oil} = ' + fmt(r.AR, 2) + '\\,q = ' + fmt(r.qoil_a, 1) + '\\unit{kPa} \\Rightarrow h_a = \\frac{q_{oil}}{γ_{oil}} = \\frac{' + fmt(r.qoil_a, 1) + '}{' + fmt(q.goil, 1) + '} = \\hl{' + fmt(r.ha, 1) + '\\unit{m}}']]) + note('Σημειώσεις: f = 0.43 (διάγραμμα), I_O = 1.72, q ≈ 97 kPa, h = 21.3 m.') + note('Η σχέση S = q·B′·I/E χρησιμοποιείται χωρίς τον όρο (1 − ν²), επειδή το διάγραμμα Steinbrenner των ασκήσεων είναι ήδη για ν = 0.3 και ο συντελεστής f περιλαμβάνει την επίδραση του ν [f = (1 − ν²)F<sub>1</sub> + (1 − ν − 2ν²)F<sub>2</sub>]. Δεν εφαρμόζεται δεύτερη φορά ο όρος (1 − ν²).'); }
+      body: function (q, r) { return eqs([['B\' = L\' = 6\\unit{m},\\; \\frac{L\'}{B\'} = 1,\\; \\frac{z}{B\'} = \\frac{60}{6} = 10 \\Rightarrow f = ' + fmt(r.fO, 3) + ',\\; I_O = 4f = \\hl{' + fmt(r.IO, 2) + '}'], ['S_{max} = \\frac{q\\,B\'}{E}\\,I_O \\Rightarrow q = \\frac{S_{max}\\,E}{B\'\\,I_O} = \\frac{' + fmt(q.Smax / 100, 2) + '\\times ' + fmt(q.E * 1000, 0) + '}{6\\times ' + fmt(r.IO, 2) + '} = \\hl{' + fmt(r.qa, 1) + '\\unit{kPa}}'], ['q_{oil} = ' + fmt(r.AR, 2) + '\\,q = ' + fmt(r.qoil_a, 1) + '\\unit{kPa} \\Rightarrow h_a = \\frac{q_{oil}}{γ_{oil}} = \\frac{' + fmt(r.qoil_a, 1) + '}{' + fmt(q.goil, 1) + '} = \\hl{' + fmt(r.ha, 1) + '\\unit{m}}']]) + note('Η σχέση S = q·B′·I/E χρησιμοποιείται χωρίς τον όρο (1 − ν²), επειδή το διάγραμμα Steinbrenner των ασκήσεων είναι ήδη για ν = 0.3 και ο συντελεστής f περιλαμβάνει την επίδραση του ν [f = (1 − ν²)F<sub>1</sub> + (1 − ν − 2ν²)F<sub>2</sub>]. Δεν εφαρμόζεται δεύτερη φορά ο όρος (1 − ν²).'); }
     },
     {
       title: '(β) Συντελεστής επιρροής στο Α', hl: ['A'],
       cap: 'Α: γωνία δύο ορθογωνίων 6×12 της ίδιας δεξαμενής (×2 πάνω/κάτω) + επιρροή της γειτονικής: ορθογώνιο 6×30 μείον 6×18, επίσης ×2.',
-      body: function (q, r) { return eqs([['I_A = 2\\,(I_{μπλε} + I_{πράσινο} - I_{κόκκινο})'], ['I_{μπλε}:\\; 6\\times 12,\\; \\frac{L}{B} = 2 \\Rightarrow ' + fmt(r.f2, 3) + ';\\quad I_{πράσινο}:\\; 6\\times 30,\\; \\frac{L}{B} = 5 \\Rightarrow ' + fmt(r.f5, 3) + ';\\quad I_{κόκκινο}:\\; 6\\times 18,\\; \\frac{L}{B} = 3 \\Rightarrow ' + fmt(r.f3, 3)], ['I_A = 2\\,(' + fmt(r.f2, 3) + ' + ' + fmt(r.f5, 3) + ' - ' + fmt(r.f3, 3) + ') = \\hl{' + fmt(r.IA, 2) + '}']]) + note('Σημειώσεις: 2(0.6 + 0.725 − 0.65) = 1.35.'); }
+      body: function (q, r) { return eqs([['I_A = 2\\,(I_{μπλε} + I_{πράσινο} - I_{κόκκινο})'], ['I_{μπλε}:\\; 6\\times 12,\\; \\frac{L}{B} = 2 \\Rightarrow ' + fmt(r.f2, 3) + ';\\quad I_{πράσινο}:\\; 6\\times 30,\\; \\frac{L}{B} = 5 \\Rightarrow ' + fmt(r.f5, 3) + ';\\quad I_{κόκκινο}:\\; 6\\times 18,\\; \\frac{L}{B} = 3 \\Rightarrow ' + fmt(r.f3, 3)], ['I_A = 2\\,(' + fmt(r.f2, 3) + ' + ' + fmt(r.f5, 3) + ' - ' + fmt(r.f3, 3) + ') = \\hl{' + fmt(r.IA, 2) + '}']]); }
     },
     {
       title: '(β) Συντελεστής επιρροής στο Β', hl: ['B'],
       cap: 'Β: τα ίδια 2 ορθογώνια 6×12 + γειτονική δεξαμενή: 6×18 μείον το κενό 6×6.',
-      body: function (q, r) { return eqs([['I_B = 2\\,(I_{μπλε} + I_{πράσινο} - I_{κόκκινο})'], ['I_{πράσινο}:\\; 6\\times 18,\\; \\frac{L}{B} = 3 \\Rightarrow ' + fmt(r.f3, 3) + ';\\quad I_{κόκκινο}:\\; 6\\times 6,\\; \\frac{L}{B} = 1 \\Rightarrow ' + fmt(r.f1, 3)], ['I_B = 2\\,(' + fmt(r.f2, 3) + ' + ' + fmt(r.f3, 3) + ' - ' + fmt(r.f1, 3) + ') = \\hl{' + fmt(r.IB, 2) + '}']]) + note('Σημειώσεις: 2(0.6 + 0.65 − 0.46) = 1.58. Το Β καθιζάνει περισσότερο από το Α επειδή είναι πιο κοντά στη γειτονική δεξαμενή.'); }
+      body: function (q, r) { return eqs([['I_B = 2\\,(I_{μπλε} + I_{πράσινο} - I_{κόκκινο})'], ['I_{πράσινο}:\\; 6\\times 18,\\; \\frac{L}{B} = 3 \\Rightarrow ' + fmt(r.f3, 3) + ';\\quad I_{κόκκινο}:\\; 6\\times 6,\\; \\frac{L}{B} = 1 \\Rightarrow ' + fmt(r.f1, 3)], ['I_B = 2\\,(' + fmt(r.f2, 3) + ' + ' + fmt(r.f3, 3) + ' - ' + fmt(r.f1, 3) + ') = \\hl{' + fmt(r.IB, 2) + '}']]) + note('Το Β καθιζάνει περισσότερο από το Α επειδή είναι πιο κοντά στη γειτονική δεξαμενή.'); }
     },
     {
       title: '(β) Μέγιστο q και h από τη γωνιακή παραμόρφωση Α–Β', hl: ['A', 'B'],
-      body: function (q, r) { return eqs([['ΔS_{AB} \\le \\frac{L_{AB}}{500} = \\frac{12}{500} = ' + fmt(r.dSlim * 1000, 0) + '\\unit{mm}'], ['ΔS_{AB} = \\frac{q\\,B\'}{E}(I_B - I_A) \\Rightarrow q = \\frac{' + fmt(r.dSlim, 3) + '\\times ' + fmt(q.E * 1000, 0) + '}{6\\times(' + fmt(r.IB, 2) + ' - ' + fmt(r.IA, 2) + ')} = \\hl{' + fmt(r.qb, 0) + '\\unit{kPa}}'], ['q_{oil} = ' + fmt(r.AR, 2) + '\\times ' + fmt(r.qb, 0) + ' = ' + fmt(r.qoil_b, 0) + '\\unit{kPa} \\Rightarrow h_b = \\frac{' + fmt(r.qoil_b, 0) + '}{' + fmt(q.goil, 1) + '} = \\hl{' + fmt(r.hb, 1) + '\\unit{m}}']]) + note('Σημειώσεις: q = 174 kPa, q_oil = 318 kPa, h = 38 m.'); }
+      body: function (q, r) { return eqs([['ΔS_{AB} \\le \\frac{L_{AB}}{500} = \\frac{12}{500} = ' + fmt(r.dSlim * 1000, 0) + '\\unit{mm}'], ['ΔS_{AB} = \\frac{q\\,B\'}{E}(I_B - I_A) \\Rightarrow q = \\frac{' + fmt(r.dSlim, 3) + '\\times ' + fmt(q.E * 1000, 0) + '}{6\\times(' + fmt(r.IB, 2) + ' - ' + fmt(r.IA, 2) + ')} = \\hl{' + fmt(r.qb, 0) + '\\unit{kPa}}'], ['q_{oil} = ' + fmt(r.AR, 2) + '\\times ' + fmt(r.qb, 0) + ' = ' + fmt(r.qoil_b, 0) + '\\unit{kPa} \\Rightarrow h_b = \\frac{' + fmt(r.qoil_b, 0) + '}{' + fmt(q.goil, 1) + '} = \\hl{' + fmt(r.hb, 1) + '\\unit{m}}']]); }
     },
     {
       title: '(γ) Φέρουσα ικανότητα σε αστράγγιστες συνθήκες (DIN 4017, φ = 0)', hl: ['clay', 'T1'],
-      body: function (q, r) { return eqs([['φ = 0:\\; N_c = 5,\\; N_d = 1,\\; N_b = 0;\\quad \\text{τετράγωνο: } V_c = 1.2,\\; V_d = 1'], ['q_{ult} = c_u N_c V_c + γ D_f N_d V_d = ' + fmt(q.cu, 0) + '\\times 5\\times 1.2 + 20\\times 2.5 = \\hl{' + fmt(r.qult, 0) + '\\unit{kPa}}'], ['q_{ult,net} = q_{ult} - γ D_f = ' + fmt(r.qnet, 0) + '\\unit{kPa} \\Rightarrow q_{app,net} = \\frac{q_{ult,net}}{FS} = \\frac{' + fmt(r.qnet, 0) + '}{' + fmt(q.FS, 1) + '} = ' + fmt(r.qappnet, 0) + '\\unit{kPa}'], ['q_{app,slab} = q_{app,net} + γ D_f = ' + fmt(r.qslab, 0) + '\\unit{kPa} \\Rightarrow q_{oil} = ' + fmt(r.AR, 2) + '\\times ' + fmt(r.qslab, 0) + ' = ' + fmt(r.qoil_c, 0) + '\\unit{kPa} \\Rightarrow h_c = \\hl{' + fmt(r.hc, 1) + '\\unit{m}}']]) + note('Σημειώσεις: q_ult = 290, q_app,net = 120, q_slab = 170, q_oil = 312 kPa, h = 37.1 m.'); }
+      body: function (q, r) { return eqs([['φ = 0:\\; N_c = 5,\\; N_d = 1,\\; N_b = 0;\\quad \\text{τετράγωνο: } V_c = 1.2,\\; V_d = 1'], ['q_{ult} = c_u N_c V_c + γ D_f N_d V_d = ' + fmt(q.cu, 0) + '\\times 5\\times 1.2 + 20\\times 2.5 = \\hl{' + fmt(r.qult, 0) + '\\unit{kPa}}'], ['q_{ult,net} = q_{ult} - γ D_f = ' + fmt(r.qnet, 0) + '\\unit{kPa} \\Rightarrow q_{app,net} = \\frac{q_{ult,net}}{FS} = \\frac{' + fmt(r.qnet, 0) + '}{' + fmt(q.FS, 1) + '} = ' + fmt(r.qappnet, 0) + '\\unit{kPa}'], ['q_{app,slab} = q_{app,net} + γ D_f = ' + fmt(r.qslab, 0) + '\\unit{kPa} \\Rightarrow q_{oil} = ' + fmt(r.AR, 2) + '\\times ' + fmt(r.qslab, 0) + ' = ' + fmt(r.qoil_c, 0) + '\\unit{kPa} \\Rightarrow h_c = \\hl{' + fmt(r.hc, 1) + '\\unit{m}}']]); }
     },
     {
       title: 'Κρίσιμο κριτήριο', hl: ['oil'],
@@ -1031,7 +1051,7 @@ var SHEET = [
   { title: 'Χρονική εξέλιξη στερεοποίησης', html: eqs(['T_v = \\frac{c_v\\,t}{d^2} \\Rightarrow t = \\frac{T_v\\,d^2}{c_v}', 'U < 60\\%:\\; T_v = \\frac{π}{4}U^2,\\qquad U \\ge 60\\%:\\; T_v = -0.933\\log(1-U) - 0.085', 'U = \\frac{S_c(t)}{S_{c,τελ}}']) +
       p('d = μήκος στράγγισης: H/2 για διπλή στράγγιση (διαπερατά και τα δύο όρια), H για μονή (αδιαπέρατο υπόβαθρο). Προσοχή στις μονάδες: c<sub>v</sub> σε cm²/day → d σε cm, t σε days.') +
       '<div class="fig">' + CHART.consol() + '</div>' },
-  { title: 'Επιτρεπόμενες παραμορφώσεις', html: table(['Γωνιακή παραμόρφωση i = ΔS/L', 'Συνέπεια'], [['1/750', 'Όριο για ευαίσθητο μηχανολογικό εξοπλισμό'], ['1/600', 'Κίνδυνος για πλαίσια με διαγώνιους'], ['1/500', 'Όριο έναρξης ρηγμάτωσης τοιχοποιίας (συνήθες όριο σχεδιασμού)'], ['1/300', 'Ορατές ρωγμές σε τοιχοπληρώσεις'], ['1/150', 'Κίνδυνος δομικής βλάβης']]) +
+  { title: 'Επιτρεπόμενες παραμορφώσεις', html: table(['Γωνιακή παραμόρφωση i = ΔS/L', 'Συνέπεια (Bjerrum, 1963)'], [['1/750', 'Όριο για ευαίσθητο μηχανολογικό εξοπλισμό'], ['1/600', 'Κίνδυνος για πλαίσια με διαγώνιους'], ['1/500', 'Ασφαλές όριο για κτήρια όπου δεν επιτρέπονται ρωγμές (συνήθες όριο σχεδιασμού)'], ['1/300', 'Εμφανίζονται οι πρώτες ρωγμές σε τοιχοπληρώσεις'], ['1/150', 'Σημαντικές ρωγμές σε τοιχοπληρώσεις και τοιχοποιίες· κίνδυνος δομικής βλάβης']]) +
       p('Συνήθεις μέγιστες ολικές καθιζήσεις: 25 mm μεμονωμένα θεμέλια σε άμμο, 50 mm κοιτοστρώσεις σε άμμο, 65–100 mm σε άργιλο.') },
   { title: 'Μονάδες και μετατροπές', html: table(['Μέγεθος', 'Μετατροπή'], [['Φορτίο', '1 t = 10 kN (≈ 9.81)'], ['Τάση', '1 kg/cm² = 100 kPa, 1 MPa = 1000 kPa'], ['Μέτρο ελαστικότητας', 'E (MPa) × 1000 → kPa'], ['Καθίζηση', '1 m = 1000 mm, S (m) = q (kPa)·B (m)·I / E (kPa)'], ['Χρόνος', '1 έτος = 365 days, 1 m = 100 cm']]) },
   { title: 'Παράρτημα: νομογραφήματα για γραμμικά αυξανόμενο μέτρο ελαστικότητας', wide: true, html: nomoCard() }
