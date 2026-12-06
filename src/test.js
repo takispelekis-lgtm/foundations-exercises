@@ -1,4 +1,4 @@
-// node test.js ex_bearing.js  -> runs compute()/figure()/steps for every exercise with default data, prints key results
+// node test.js ex_settle.js  -> runs compute()/figure()/steps for every exercise with default data, prints key results
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const file = process.argv[2];
 const ctx = {

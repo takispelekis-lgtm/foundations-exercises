@@ -6,8 +6,9 @@ const outArtifact = process.argv[2] || path.join(src, '..', '_artifact');
 fs.mkdirSync(outArtifact, { recursive: true });
 const css = fs.readFileSync(path.join(src, 'engine.css'), 'utf8');
 const engine = fs.readFileSync(path.join(src, 'engine.js'), 'utf8');
+// bearing.html: δεν παράγεται εδώ· είναι η εφαρμογή «Φέρουσα Ικανότητα DIN4017-EC7»,
+// που την γράφει το ..\..\Bearing_exercises\din4017_ec7_src\build.js (node build.js εκεί).
 const apps = [
-  { file: 'bearing.html', content: 'ex_bearing.js', title: 'Φέρουσα Ικανότητα', desc: 'Διαδραστικές ασκήσεις φέρουσας ικανότητας επιφανειακών θεμελιώσεων και τοίχων αντιστήριξης' },
   { file: 'settlements.html', content: 'ex_settle.js', title: 'Καθιζήσεις', desc: 'Διαδραστικές ασκήσεις καθιζήσεων επιφανειακών θεμελιώσεων' },
   { file: 'piles.html', content: 'ex_piles.js', title: 'Πάσσαλοι', desc: 'Διαδραστικά παραδείγματα πασσάλων υπό κατακόρυφη και πλευρική φόρτιση' }
 ];

@@ -1,6 +1,6 @@
 /* ============================================================
    Engine for interactive foundation-engineering exercises
-   (shared by the bearing-capacity, settlement and pile apps)
+   (shared by the settlement and pile apps)
    ============================================================ */
 'use strict';
 
