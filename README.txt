@@ -3,7 +3,7 @@
 
 Άνοιγμα
 -------
-Διπλό κλικ στο index.html (ή απευθείας bearing.html / settlements.html / piles.html).
+Διπλό κλικ στο index.html (ή απευθείας bearing.html / walls.html / settlements.html / piles.html).
 Δεν χρειάζεται εγκατάσταση ή σύνδεση στο internet. (Με internet φορτώνουν και οι
 γραμματοσειρές Fira Sans / STIX Two· χωρίς internet χρησιμοποιούνται οι γραμματοσειρές
 του συστήματος.)
@@ -26,8 +26,10 @@
    ..\Bearing_exercises\din4017_ec7_src, όπου το «node build.js» ενημερώνει και αυτό το αρχείο)
   ex_settle.js             ασκήσεις καθιζήσεων
   ex_piles.js              παραδείγματα πασσάλων
+  ex_walls.js              τοίχοι αντιστήριξης: οι Ασκ. 1, 3, 5 του τεύχους φέρουσας ικανότητας (ίδια βήματα·
+                           κάθε ενδιάμεσο στρογγυλεύεται όπως τυπώνεται, ώστε οι πράξεις να βγαίνουν ακριβώς)
   build.js                 παράγει τα τελικά html:  node build.js
-  test.js                  έλεγχος υπολογισμών:     node test.js ex_settle.js
+  test.js                  έλεγχος υπολογισμών:     node test.js ex_settle.js (ή ex_piles.js, ex_walls.js)
 Κάθε άσκηση είναι ένα αντικείμενο με: εκφώνηση, δεδομένα (ρυθμιστικά), compute()
 για τους υπολογισμούς, figure() για το σχήμα SVG και steps[] για τα βήματα.
 Μετά από αλλαγές στον φάκελο src τρέξτε "node build.js" (απαιτεί Node.js).

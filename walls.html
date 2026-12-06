@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Τοίχοι αντιστήριξης · Θεμελιώσεις</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,600;1,400&family=Fira+Sans+Condensed:wght@600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: fixed sidebar of exercises on the left, one exercise at a time on the right.
+   Figure + data sliders on top, step-by-step solution below. Presentation mode hides the sidebar and enlarges type. */
+:root {
+  --bg: #f7f4ee;            /* warm paper */
+  --panel: #ffffff;
+  --panel-2: #f0ebe1;
+  --fg: #1f2328;
+  --muted: #6b665c;
+  --line: #d9d2c4;
+  --accent: #a2611f;        /* ochre: soil */
+  --accent-2: #2a6f97;      /* water / steel blue */
+  --load: #c62828;          /* loads & pressures */
+  --conc: #8d8d8d;          /* concrete */
+  --conc-2: #5f5f5f;
+  --soil: #d9b56b;
+  --soil-2: #a67c3b;
+  --clay: #b08968;
+  --rock: #6b6b6b;
+  --water: #4aa3df;
+  --ok: #2e7d32;
+  --warn: #d84315;
+  --hl: #ffb300;
+  --step-bg: #fff8e6;
+  --font-ui: "Fira Sans", "Segoe UI", system-ui, sans-serif;
+  --font-head: "Fira Sans Condensed", "Fira Sans", "Segoe UI", sans-serif;
+  --font-math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px rgba(60,40,10,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171a; --panel: #1e2126; --panel-2: #262a30; --fg: #e8e6e1; --muted: #a39d92; --line: #3a3f47;
+    --accent: #d99a4e; --accent-2: #6fb3dd; --load: #ff6b6b; --conc: #9a9a9a; --conc-2: #c9c9c9;
+    --soil: #b08d4a; --soil-2: #7a5a2a; --clay: #8a6a4e; --rock: #4a4a4a; --water: #5fb2e8;
+    --ok: #66bb6a; --warn: #ff8a65; --hl: #ffc947; --step-bg: #2a2820;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171a; --panel: #1e2126; --panel-2: #262a30; --fg: #e8e6e1; --muted: #a39d92; --line: #3a3f47;
+  --accent: #d99a4e; --accent-2: #6fb3dd; --load: #ff6b6b; --conc: #9a9a9a; --conc-2: #c9c9c9;
+  --soil: #b08d4a; --soil-2: #7a5a2a; --clay: #8a6a4e; --rock: #4a4a4a; --water: #5fb2e8;
+  --ok: #66bb6a; --warn: #ff8a65; --hl: #ffc947; --step-bg: #2a2820;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 15.5px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--panel); }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.2; text-wrap: balance; margin: 0; }
+button { font: inherit; color: inherit; }
+a { color: var(--accent-2); }
+
+
+/* ---------- university header (model: GeoFEM Web Solver) ---------- */
+.uhead { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin: 10px 12px 0; padding: 10px 16px; background: #0f172a; color: #fff; border-radius: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.18); font-family: var(--font-ui); }
+.uhead .ulogo { height: 46px; width: auto; background: #fff; padding: 5px 7px; border-radius: 7px; flex-shrink: 0; }
+.uhead .udept { display: flex; flex-direction: column; padding-right: 16px; border-right: 1px solid #334155; white-space: nowrap; }
+.uhead .udept b { font-size: 14px; letter-spacing: .02em; }
+.uhead .udept span { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+.uhead .uapp { flex: 1; min-width: 0; }
+.uhead .uapp h1 { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: #fff; white-space: nowrap; }
+.uhead .uapp h1 svg { width: 22px; height: 22px; flex: none; }
+.uhead .uapp h1 svg, .uhead .uapp h1 .ver { color: #fbbf24; }
+.uhead .uapp p { margin: 2px 0 0; font-size: 13.5px; color: #cbd5e1; line-height: 1.3; }
+body.present .uhead { margin: 8px 16px 0; }
+@media (max-width: 760px) { .uhead .udept { border-right: 0; padding-right: 0; } .uhead .uapp h1 { white-space: normal; } }
+
+/* ---------- shell ---------- */
+.app { display: grid; grid-template-columns: 300px 1fr; min-height: 100%; }
+.side { background: var(--panel); border-right: 1px solid var(--line); position: sticky; top: env(safe-area-inset-top, 0px); height: calc(100vh - env(safe-area-inset-top, 0px)); overflow: auto; display: flex; flex-direction: column; }
+.brand { padding: 18px 18px 12px; border-bottom: 1px solid var(--line); }
+.brand .uni { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.brand h1 { font-size: 22px; margin-top: 4px; color: var(--accent); }
+.brand .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.nav { padding: 10px; display: flex; flex-direction: column; gap: 3px; }
+.nav .grp { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 12px 8px 4px; }
+.nav button { text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: start; }
+.nav button:hover { background: var(--panel-2); }
+.nav button.on { background: var(--accent); color: #fff; }
+.nav button .n { font-family: var(--font-head); font-weight: 600; font-size: 15px; opacity: .85; }
+.nav button .t { font-size: 13.5px; line-height: 1.3; }
+.side .foot { margin-top: auto; padding: 12px 18px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
+.main { min-width: 0; padding-block: 18px 60px; padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px)); }
+.topbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.topbar .sp { flex: 1; }
+.btn { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn:focus-visible, .nav button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.btn[disabled] { opacity: .45; cursor: default; }
+.menu-btn { display: none; }
+
+/* ---------- exercise ---------- */
+.ex-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; margin-bottom: 10px; }
+.ex-head .kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.ex-head h2 { font-size: 28px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; min-width: 0; }
+.card h3 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+.statement { font-size: 16px; }
+.statement ul, .statement ol { padding-left: 22px; margin: 6px 0; }
+.statement li { margin: 2px 0; }
+.given { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: 14.5px; }
+.given dt { color: var(--muted); }
+.given dd { margin: 0; font-family: var(--font-math); font-size: 16px; text-align: right; }
+
+/* figure */
+.fig-wrap { position: relative; }
+.fig { width: 100%; overflow: hidden; border-radius: 8px; background: var(--panel-2); }
+.fig svg { display: block; width: 100%; height: auto; max-width: 100%; font-family: var(--font-ui); }
+.fig text { fill: var(--fg); font-size: 13px; }
+.fig .math { font-family: var(--font-math); font-style: italic; font-size: 14px; }
+.fig .lbl-load { fill: var(--load); font-weight: 600; }
+.fig .lbl-muted { fill: var(--muted); font-size: 11.5px; }
+.fig .lbl-conc { fill: var(--conc-2); }
+.fig .lbl-w { fill: #fff; font-weight: 600; }
+.fig .conc { fill: var(--conc); stroke: var(--conc-2); stroke-width: 1.2; }
+.fig .soil { fill: var(--soil); stroke: none; }
+.fig .soil2 { fill: var(--soil-2); }
+.fig .clay { fill: var(--clay); }
+.fig .rock { fill: var(--rock); }
+.fig .water { fill: var(--water); }
+.fig .load { stroke: var(--load); fill: var(--load); }
+.fig .load-line { stroke: var(--load); fill: none; stroke-width: 2; }
+.fig .load-fill { fill: var(--load); fill-opacity: .14; stroke: var(--load); stroke-width: 1.5; }
+.fig .weight { stroke: var(--accent-2); fill: var(--accent-2); }
+.fig .weight-line { stroke: var(--accent-2); stroke-width: 3; fill: none; }
+.fig .dimline { stroke: var(--fg); stroke-width: 1; fill: none; }
+.fig .ground { stroke: var(--fg); stroke-width: 1.5; }
+.fig .thin { stroke: var(--fg); stroke-width: 1; fill: none; }
+.fig .dash { stroke-dasharray: 5 4; }
+.fig .pt { fill: var(--load); stroke: #fff; stroke-width: 1.5; }
+.fig .pile { fill: var(--conc); stroke: var(--conc-2); stroke-width: 1.2; }
+.fig .ok { fill: var(--ok); } .fig .okl { stroke: var(--ok); }
+.fig .warnf { fill: var(--warn); } .fig .warnl { stroke: var(--warn); }
+.fig .hatch { fill: url(#hatch); }
+.fig .blue { stroke: var(--accent-2); fill: none; stroke-width: 2.5; }
+.fig .fill-blue { fill: var(--accent-2); fill-opacity: .22; stroke: var(--accent-2); stroke-width: 2; }
+.fig .fill-green { fill: var(--ok); fill-opacity: .22; stroke: var(--ok); stroke-width: 2; }
+.fig .fill-red { fill: var(--load); fill-opacity: .22; stroke: var(--load); stroke-width: 2; }
+.fig .fill-hl { fill: var(--hl); fill-opacity: .3; stroke: var(--hl); stroke-width: 2; }
+.fig .grid { stroke: var(--line); stroke-width: .8; }
+.fig .axis { stroke: var(--fg); stroke-width: 1.2; }
+.fig .curve { fill: none; stroke: var(--accent-2); stroke-width: 2; }
+.fig .curve.muted { stroke: var(--muted); stroke-width: 1.2; opacity: .7; }
+.fig .curve.hot { stroke: var(--load); stroke-width: 2.6; }
+.fig .marker { fill: var(--hl); stroke: var(--fg); stroke-width: 1.5; }
+.fig .guide { stroke: var(--load); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+
+/* highlight / animation */
+.fig.focus [data-k] { transition: opacity .4s ease; }
+.fig.focus [data-k]:not(.hl) { opacity: .4; }
+.fig [data-k].hl { opacity: 1; }
+.fig .a-draw { stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: draw 1.1s ease-out forwards; }
+.fig .a-fade { animation: fadein .7s ease both; }
+.fig .a-pop { transform-box: fill-box; transform-origin: center; animation: pop .6s cubic-bezier(.2,.9,.3,1.3) both; }
+.fig .a-down { transform-box: fill-box; transform-origin: top center; animation: growdown .8s ease-out both; }
+.fig .a-left { transform-box: fill-box; transform-origin: right center; animation: growleft .8s ease-out both; }
+.fig .a-right { transform-box: fill-box; transform-origin: left center; animation: growleft .8s ease-out both; }
+.fig .a-sink { animation: sink 1.6s ease-in-out both; }
+.fig .a-pulse { animation: pulse 1.4s ease-in-out infinite; }
+.fig .a-flow { stroke-dasharray: 6 6; animation: flow 1.2s linear infinite; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes growdown { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes growleft { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes sink { from { transform: translateY(0); } to { transform: translateY(var(--sink, 14px)); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+@media (prefers-reduced-motion: reduce) {
+  .fig .a-draw, .fig .a-fade, .fig .a-pop, .fig .a-down, .fig .a-left, .fig .a-right, .fig .a-sink, .fig .a-pulse, .fig .a-flow { animation: none; stroke-dashoffset: 0; }
+  .step { animation: none !important; }
+}
+.fig-cap { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+/* data sliders */
+.sliders { display: grid; gap: 8px; }
+.sl { display: grid; grid-template-columns: 1fr 86px; grid-template-rows: auto auto; gap: 0 10px; align-items: center; }
+.sl label { font-size: 13.5px; color: var(--muted); grid-column: 1; }
+.sl .v { grid-column: 2; grid-row: 1 / span 2; font-family: var(--font-math); font-size: 17px; text-align: right; font-variant-numeric: tabular-nums; }
+.sl .v small { font-family: var(--font-ui); font-size: 12px; color: var(--muted); margin-left: 3px; }
+.sl input[type=range] { grid-column: 1; width: 100%; accent-color: var(--accent); margin: 0; }
+.sl.changed label { color: var(--accent); font-weight: 600; }
+.sliders-foot { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+
+/* steps */
+.steps-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.steps-head .prog { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress { height: 4px; background: var(--panel-2); border-radius: 2px; overflow: hidden; margin-bottom: 14px; }
+.progress i { display: block; height: 100%; background: var(--accent); transition: width .4s ease; }
+.steps { display: grid; gap: 10px; }
+.step { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px; padding: 12px 16px; background: var(--panel); animation: stepin .45s ease both; }
+.step.cur { border-left-color: var(--accent); background: var(--step-bg); box-shadow: var(--shadow); }
+.step.done { opacity: .82; }
+.step .st { display: flex; gap: 10px; align-items: baseline; margin-bottom: 6px; }
+.step .st .no { font-family: var(--font-head); font-weight: 700; color: var(--accent); font-size: 14px; letter-spacing: .04em; }
+.step .st h4 { font-size: 17px; }
+.step .body p { margin: 6px 0; }
+.step .note { font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 6px; }
+@keyframes stepin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.result { margin-top: 14px; border: 2px solid var(--ok); border-radius: var(--radius); padding: 12px 16px; background: var(--panel); animation: stepin .5s ease both; }
+.result h3 { color: var(--ok); }
+.result .big { font-family: var(--font-math); font-size: 22px; }
+.hint { display: none; }
+
+/* math markup */
+.m { font-family: var(--font-math); font-size: 1.08em; white-space: normal; overflow-wrap: anywhere; }
+.m .fr, .m .sq, .m sub, .m sup { white-space: nowrap; }
+.m i { font-style: italic; }
+.m sub, .m sup { font-size: .72em; line-height: 0; }
+.m sub { vertical-align: -.25em; } .m sup { vertical-align: .55em; }
+.m .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 .15em; line-height: 1.15; }
+.m .fr > span:first-child { border-bottom: 1.2px solid currentColor; padding: 0 .25em .05em; }
+.m .fr > span:last-child { padding: .05em .25em 0; }
+.m .sq { display: inline-flex; align-items: stretch; vertical-align: middle; }
+.m .sq .sqi { border-top: 1.2px solid currentColor; padding: 0 .2em; margin-left: .05em; }
+.m .txt { font-family: var(--font-ui); font-size: .9em; }
+.m .u { font-style: normal; font-size: .9em; margin-left: .2em; }
+.m .hl { background: var(--hl); color: #1f2328; padding: 0 .3em; border-radius: 4px; font-weight: 600; }
+.m .op { padding: 0 .18em; }
+.m .big { font-size: 1.35em; vertical-align: -.1em; }
+.eq { font-family: var(--font-math); font-size: 1.14em; margin: 8px 0 8px 10px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.eq { overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+.eq .m { white-space: nowrap; }
+.eq .why { font-family: var(--font-ui); font-size: 13px; color: var(--muted); }
+.eqs { display: grid; gap: 4px; }
+
+/* tables */
+table.tbl { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { border: 1px solid var(--line); padding: 5px 9px; text-align: center; }
+.tbl th { background: var(--panel-2); font-weight: 600; }
+.tbl td:first-child, .tbl th:first-child { text-align: left; }
+.tbl tr.hot td { background: var(--step-bg); font-weight: 600; }
+.tbl .m { font-size: 1em; }
+.tbl-wrap { overflow-x: auto; }
+
+/* formula sheet */
+.sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.sheet .card h3 { color: var(--accent); font-size: 15px; letter-spacing: 0; text-transform: none; font-family: var(--font-head); }
+.sheet .card .eq { margin-left: 4px; }
+.sheet .card p { margin: 4px 0; font-size: 14px; }
+.sheet .card .who { font-size: 12.5px; color: var(--muted); }
+.wide, .sheet .card:has(table) { grid-column: 1 / -1; }
+.sheet .card:has(table) .tbl { width: auto; min-width: 50%; }
+
+/* presentation mode */
+body.present .side { display: none; }
+body.present .app { grid-template-columns: 1fr; }
+body.present .main { font-size: 18px; padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); max-width: 1500px; margin: 0 auto; }
+body.present .ex-head h2 { font-size: 36px; }
+body.present .step .st h4 { font-size: 21px; }
+body.present .eq { font-size: 1.25em; }
+body.present .menu-btn { display: inline-flex; }
+
+@media (max-width: 980px) {
+  .app { grid-template-columns: 1fr; }
+  .side { position: fixed; z-index: 20; left: 0; top: env(safe-area-inset-top, 0px); width: min(320px, 86vw); transform: translateX(-105%); transition: transform .3s ease; box-shadow: var(--shadow); }
+  .side.open { transform: none; }
+  .menu-btn { display: inline-flex; }
+  .grid2 { grid-template-columns: 1fr; }
+  .main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .sheet { grid-template-columns: 1fr; }
+}
+.kbd { font-family: ui-monospace, monospace; font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; background: var(--panel-2); }
+
+</style>
+<script>
+/* ============================================================
+   Engine for interactive foundation-engineering exercises
+   (shared by the settlement and pile apps)
+   ============================================================ */
+'use strict';
+
+/* ---------- numbers ---------- */
+function fmt(x, d) {
+  if (d === undefined) d = 2;
+  if (x === undefined || x === null || isNaN(x)) return '–';
+  if (!isFinite(x)) return '∞';
+  var s = Number(x).toFixed(d);
+  if (s === '-0' || /^-0\.0*$/.test(s)) s = s.slice(1);
+  return s;
+}
+function sig(x, n) { // significant-ish: adaptive decimals
+  var a = Math.abs(x);
+  if (a >= 1000) return fmt(x, 0);
+  if (a >= 100) return fmt(x, 1);
+  if (a >= 10) return fmt(x, 2);
+  return fmt(x, n === undefined ? 3 : n);
+}
+var DEG = Math.PI / 180;
+var tand = function (a) { return Math.tan(a * DEG); };
+var sind = function (a) { return Math.sin(a * DEG); };
+var cosd = function (a) { return Math.cos(a * DEG); };
+function interp(xs, ys, x) {
+  if (x <= xs[0]) return ys[0];
+  if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+  for (var i = 1; i < xs.length; i++) if (x <= xs[i]) {
+    var t = (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+    return ys[i - 1] + t * (ys[i] - ys[i - 1]);
+  }
+  return ys[ys.length - 1];
+}
+/* bisection solve f(x)=0 on [a,b] */
+function solve(f, a, b, tol) {
+  tol = tol || 1e-6; var fa = f(a), fb = f(b);
+  if (fa * fb > 0) { // try to expand
+    for (var k = 0; k < 40 && fa * fb > 0; k++) { b += (b - a); fb = f(b); }
+    if (fa * fb > 0) return NaN;
+  }
+  for (var i = 0; i < 80; i++) { var m = (a + b) / 2, fm = f(m); if (Math.abs(fm) < tol) return m; if (fa * fm < 0) { b = m; fb = fm; } else { a = m; fa = fm; } }
+  return (a + b) / 2;
+}
+
+/* ---------- math markup (mini TeX -> HTML) ----------
+   Supported: _x _{..} ^x ^{..} \frac{a}{b} \sqrt{a} \text{..} \unit{..} \hl{..}
+   \cdot \times \Rightarrow \to \le \ge \approx \ne \pm \sum \int \deg \inf \, \;
+   Single latin letters are italic, longer latin words (tan, sin, log, net, ult, max ...) upright.
+   Greek letters are typed directly. */
+var TEXSYM = { cdot: '·', times: '×', Rightarrow: '<span class="op">⇒</span>', to: '→', le: '≤', ge: '≥', approx: '≈', ne: '≠', pm: '±', sum: '<span class="big">Σ</span>', int: '<span class="big">∫</span>', deg: '°', inf: '∞', ',': '&thinsp;', ';': '&ensp;', lt: '&lt;', gt: '&gt;', gg: '≫', ll: '≪', prime: '′', leftarrow: '←', Leftrightarrow: '⇔', ldots: '…', pi: 'π', theta: 'θ', phi: 'φ', gamma: 'γ', sigma: 'σ', tau: 'τ', alpha: 'α', beta: 'β', delta: 'δ', Delta: 'Δ', nu: 'ν', mu: 'μ', eta: 'η', lambda: 'λ', rho: 'ρ', omega: 'ω', xi: 'ξ', Sigma: 'Σ', ' ': ' ', '%': '%', '{': '{', '}': '}', quad: '&ensp;', qquad: '&emsp;', tan: 'tan', sin: 'sin', cos: 'cos', cot: 'cot', log: 'log', ln: 'ln', exp: 'exp', arctan: 'arctan', max: 'max', min: 'min', e: 'e' };
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function tex(src) {
+  var s = String(src), i = 0;
+  function readGroup() { // assumes s[i]=='{'
+    var depth = 0, start = i + 1;
+    for (; i < s.length; i++) { if (s[i] === '{') depth++; else if (s[i] === '}') { depth--; if (depth === 0) { var g = s.slice(start, i); i++; return g; } } }
+    return s.slice(start);
+  }
+  function readArg() { if (i >= s.length) return ''; if (s[i] === '{') return readGroup(); var c = s[i++]; return c; }
+  function parseRun(txt) { // latin letter runs
+    if (txt.length === 1) return '<i>' + txt + '</i>';
+    return txt;
+  }
+  var out = '';
+  while (i < s.length) {
+    var c = s[i];
+    if (c === '\\') {
+      i++;
+      var m = /^[A-Za-z]+/.exec(s.slice(i));
+      var name;
+      if (m) { name = m[0]; i += name.length; } else { name = s[i]; i++; }
+      if (name === 'frac') { var a = readArg(); var b = readArg(); out += '<span class="fr"><span>' + tex(a) + '</span><span>' + tex(b) + '</span></span>'; }
+      else if (name === 'sqrt') { var g = readArg(); out += '<span class="sq">√<span class="sqi">' + tex(g) + '</span></span>'; }
+      else if (name === 'text') { out += '<span class="txt">' + esc(readArg()) + '</span>'; }
+      else if (name === 'unit') { out += '<span class="u">' + esc(readArg()) + '</span>'; }
+      else if (name === 'hl') { out += '<span class="hl">' + tex(readArg()) + '</span>'; }
+      else if (name === 'b') { out += '<b>' + tex(readArg()) + '</b>'; }
+      else if (name === 'left' || name === 'right') { /* ignore, next char printed */ }
+      else if (TEXSYM[name] !== undefined) out += TEXSYM[name];
+      else out += esc('\\' + name);
+    } else if (c === '_' || c === '^') {
+      i++; var arg = readArg(); out += (c === '_' ? '<sub>' : '<sup>') + tex(arg) + (c === '_' ? '</sub>' : '</sup>');
+    } else if (c === '{') { out += tex(readGroup()); }
+    else if (c === '}') { i++; }
+    else if (/[A-Za-z]/.test(c)) { var mm = /^[A-Za-z]+/.exec(s.slice(i)); i += mm[0].length; out += parseRun(mm[0]); }
+    else { out += esc(c); i++; }
+  }
+  return out;
+}
+function m(src) { return '<span class="m">' + tex(src) + '</span>'; }
+function eq(src, why) { return '<div class="eq"><span class="m">' + tex(src) + '</span>' + (why ? '<span class="why">' + why + '</span>' : '') + '</div>'; }
+function eqs(list) { return '<div class="eqs">' + list.map(function (x) { return Array.isArray(x) ? eq(x[0], x[1]) : eq(x); }).join('') + '</div>'; }
+function p(html) { return '<p>' + html + '</p>'; }
+function note(html) { return '<div class="note">' + html + '</div>'; }
+function table(head, rows, hotRow) {
+  var h = '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>';
+  rows.forEach(function (r, idx) { h += '<tr' + (idx === hotRow ? ' class="hot"' : '') + '>' + r.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; });
+  return h + '</tbody></table></div>';
+}
+
+/* ---------- SVG helpers (all return strings) ---------- */
+var SVG = {
+  open: function (w, h, extra) {
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" ' + (extra || '') + '>' +
+      '<defs>' +
+      '<marker id="arL" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--load)"/></marker>' +
+      '<marker id="arW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent-2)"/></marker>' +
+      '<marker id="arF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg)"/></marker>' +
+      '<marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" fill="var(--fg)"/></marker>' +
+      '<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--fg)" stroke-width="1" opacity=".55"/></pattern>' +
+      '<pattern id="hatch2" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="10" stroke="var(--ok)" stroke-width="1.2"/></pattern>' +
+      '<pattern id="sandp" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="var(--soil-2)" opacity=".6"/><circle cx="10" cy="8" r="1" fill="var(--soil-2)" opacity=".6"/><circle cx="6" cy="12" r=".8" fill="var(--soil-2)" opacity=".6"/></pattern>' +
+      '<pattern id="clayp" width="16" height="8" patternUnits="userSpaceOnUse"><line x1="0" y1="4" x2="10" y2="4" stroke="var(--soil-2)" stroke-width="1" opacity=".5"/></pattern>' +
+      '<linearGradient id="soilg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--soil)"/><stop offset="1" stop-color="var(--soil-2)"/></linearGradient>' +
+      '<linearGradient id="clayg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--clay)"/><stop offset="1" stop-color="var(--soil-2)"/></linearGradient>' +
+      '<linearGradient id="rockg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--rock)"/><stop offset="1" stop-color="#2b2b2b"/></linearGradient>' +
+      '</defs>';
+  },
+  close: function () { return '</svg>'; },
+  /* soil mass with gradient; type: 'sand' | 'clay' | 'rock' */
+  soil: function (x, y, w, h, type, attrs) {
+    var fill = type === 'clay' ? 'url(#clayg)' : type === 'rock' ? 'url(#rockg)' : 'url(#soilg)';
+    var pat = type === 'clay' ? 'url(#clayp)' : type === 'rock' ? '' : 'url(#sandp)';
+    return '<g ' + (attrs || '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"/>' + (pat ? '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + pat + '"/>' : '') + '</g>';
+  },
+  /* ground surface line with little hatch ticks on the right side */
+  ground: function (x1, x2, y, tickSide) {
+    var s = '<line class="ground" x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '"/>';
+    var from = tickSide === 'left' ? x1 : x2 - 60, to = tickSide === 'left' ? x1 + 60 : x2;
+    for (var x = from + 4; x < to; x += 8) s += '<line class="thin" x1="' + x + '" y1="' + y + '" x2="' + (x - 5) + '" y2="' + (y + 6) + '"/>';
+    return s;
+  },
+  rect: function (x, y, w, h, cls, attrs) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" class="' + (cls || '') + '" ' + (attrs || '') + '/>'; },
+  poly: function (pts, cls, attrs) { return '<polygon points="' + pts.map(function (p) { return p.join(','); }).join(' ') + '" class="' + (cls || '') + '" ' + (attrs || '') + '/>'; },
+  line: function (x1, y1, x2, y2, cls, attrs) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="' + (cls || 'thin') + '" ' + (attrs || '') + '/>'; },
+  circle: function (cx, cy, r, cls, attrs) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" class="' + (cls || '') + '" ' + (attrs || '') + '/>'; },
+  text: function (x, y, str, cls, attrs) { return '<text x="' + x + '" y="' + y + '" class="' + (cls || '') + '" ' + (attrs || '') + '>' + str + '</text>'; },
+  /* arrow with head; kind: 'load' (red) | 'weight' (blue) | 'fg' */
+  arrow: function (x1, y1, x2, y2, kind, attrs, width) {
+    var mk = kind === 'load' ? 'arL' : kind === 'weight' ? 'arW' : 'arF';
+    var stroke = kind === 'load' ? 'var(--load)' : kind === 'weight' ? 'var(--accent-2)' : 'var(--fg)';
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + stroke + '" stroke-width="' + (width || 3) + '" marker-end="url(#' + mk + ')" ' + (attrs || '') + '/>';
+  },
+  /* dimension line between two points with text; off = offset perpendicular (px). horizontal if y1==y2 */
+  dim: function (x1, y1, x2, y2, label, off, attrs) {
+    off = off || 0;
+    var horiz = Math.abs(y1 - y2) < 0.01;
+    var s = '<g class="dimg" ' + (attrs || '') + '>';
+    if (horiz) {
+      var y = y1 + off;
+      s += '<line class="dimline" x1="' + x1 + '" y1="' + y1 + '" x2="' + x1 + '" y2="' + (y + (off > 0 ? 4 : -4)) + '"/><line class="dimline" x1="' + x2 + '" y1="' + y2 + '" x2="' + x2 + '" y2="' + (y + (off > 0 ? 4 : -4)) + '"/>';
+      s += '<line class="dimline" x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" marker-start="url(#arF)" marker-end="url(#arF)"/>';
+      s += '<text x="' + ((x1 + x2) / 2) + '" y="' + (y + (off >= 0 ? 15 : -5)) + '" text-anchor="middle" class="math">' + label + '</text>';
+    } else {
+      var x = x1 + off;
+      s += '<line class="dimline" x1="' + x1 + '" y1="' + y1 + '" x2="' + (x + (off > 0 ? 4 : -4)) + '" y2="' + y1 + '"/><line class="dimline" x1="' + x2 + '" y1="' + y2 + '" x2="' + (x + (off > 0 ? 4 : -4)) + '" y2="' + y2 + '"/>';
+      s += '<line class="dimline" x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="' + y2 + '" marker-start="url(#arF)" marker-end="url(#arF)"/>';
+      s += '<text x="' + (x + (off >= 0 ? 6 : -6)) + '" y="' + ((y1 + y2) / 2 + 4) + '" text-anchor="' + (off >= 0 ? 'start' : 'end') + '" class="math">' + label + '</text>';
+    }
+    return s + '</g>';
+  },
+  /* uniformly distributed load arrows pointing down onto y from y-len, spanning x1..x2 */
+  udl: function (x1, x2, y, len, label, attrs, n) {
+    n = n || Math.max(3, Math.round((x2 - x1) / 18));
+    var s = '<g class="udl" ' + (attrs || '') + '><line class="load-line" x1="' + x1 + '" y1="' + (y - len) + '" x2="' + x2 + '" y2="' + (y - len) + '"/>';
+    for (var k = 0; k <= n; k++) { var x = x1 + (x2 - x1) * k / n; s += '<line x1="' + x + '" y1="' + (y - len) + '" x2="' + x + '" y2="' + (y - 2) + '" stroke="var(--load)" stroke-width="1.6" marker-end="url(#arL)"/>'; }
+    if (label) s += '<text x="' + ((x1 + x2) / 2) + '" y="' + (y - len - 6) + '" text-anchor="middle" class="lbl-load math">' + label + '</text>';
+    return s + '</g>';
+  },
+  /* horizontal pressure diagram (triangle/trapezoid) acting on face at x, from yTop..yBot, widths wTop..wBot (px) extending to the right (side=+1) or left (-1) */
+  pressure: function (x, yTop, yBot, wTop, wBot, side, cls, attrs, nArrows) {
+    side = side || 1; cls = cls || 'load-fill';
+    var pts = [[x, yTop], [x + side * wTop, yTop], [x + side * wBot, yBot], [x, yBot]];
+    var s = '<g ' + (attrs || '') + '>' + SVG.poly(pts, cls);
+    var n = nArrows === undefined ? 5 : nArrows;
+    for (var k = 1; k <= n; k++) { var t = k / (n + 1), y = yTop + (yBot - yTop) * t, w = wTop + (wBot - wTop) * t; if (w > 6) s += '<line x1="' + (x + side * w) + '" y1="' + y + '" x2="' + (x + side * 3) + '" y2="' + y + '" stroke="var(--load)" stroke-width="1.3" marker-end="url(#arL)"/>'; }
+    return s + '</g>';
+  },
+  /* water table symbol at (x,y) */
+  wt: function (x, y) {
+    return '<g class="wtsym"><polygon points="' + (x - 7) + ',' + (y - 10) + ' ' + (x + 7) + ',' + (y - 10) + ' ' + x + ',' + y + '" fill="var(--water)"/><line x1="' + (x - 10) + '" y1="' + (y + 3) + '" x2="' + (x + 10) + '" y2="' + (y + 3) + '" stroke="var(--water)" stroke-width="1.5"/><line x1="' + (x - 6) + '" y1="' + (y + 7) + '" x2="' + (x + 6) + '" y2="' + (y + 7) + '" stroke="var(--water)" stroke-width="1.5"/></g>';
+  },
+  /* label with small background box */
+  label: function (x, y, str, cls, anchor) {
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + (anchor || 'middle') + '" class="' + (cls || '') + '" paint-order="stroke" stroke="var(--panel-2)" stroke-width="4" stroke-linejoin="round">' + str + '</text>';
+  },
+  point: function (x, y, name, dx, dy) { return SVG.circle(x, y, 5, 'pt') + (name ? SVG.text(x + (dx === undefined ? 8 : dx), y + (dy === undefined ? 5 : dy), name, 'lbl-load') : ''); }
+};
+/* sub/sup inside SVG text: returns tspans */
+function tsub(base, sub) { return base + '<tspan dy="4" font-size="10">' + sub + '</tspan><tspan dy="-4"> </tspan>'; }
+
+/* ---------- Geotechnical functions ---------- */
+var GEO = {
+  Ka: function (phi) { return Math.pow(tand(45 - phi / 2), 2); },
+  Kp: function (phi) { return Math.pow(tand(45 + phi / 2), 2); },
+  /* Prandtl/Reissner Nq, Nc; Hansen Nγ (used in exercises 6-8) */
+  Nq: function (phi) { if (phi <= 0) return 1; return Math.exp(Math.PI * tand(phi)) * Math.pow(tand(45 + phi / 2), 2); },
+  Nc: function (phi) { if (phi <= 0.001) return 5.14; return (GEO.Nq(phi) - 1) / tand(phi); },
+  Ng: function (phi) { if (phi <= 0) return 0; return 1.5 * (GEO.Nq(phi) - 1) * tand(phi); },         // Hansen
+  NgVesic: function (phi) { if (phi <= 0) return 0; return 2 * (GEO.Nq(phi) + 1) * tand(phi); },
+  /* DIN 4017 table as printed in the course notes (rounded). Nb(DIN) = (Nd-1) tanφ */
+  DIN_TAB: [[0, 5.0, 1.0, 0.0], [5, 6.5, 1.5, 0.0], [10, 8.5, 2.5, 0.5], [15, 11.0, 4.0, 1.0], [20, 15.0, 6.5, 2.0], [22.5, 17.5, 8.0, 3.0], [25, 20.5, 10.5, 4.5], [27.5, 25.0, 14.0, 7.0], [30, 30.0, 18.0, 10.0], [32.5, 37.0, 25.0, 15.0], [35, 46.0, 33.0, 23.0], [37.5, 58.0, 46.0, 34.0], [40, 75.0, 64.0, 53.0], [42.5, 99.0, 92.0, 83.0]],
+  din: function (phi) { // interpolated from the course table
+    var t = GEO.DIN_TAB, xs = t.map(function (r) { return r[0]; });
+    return { Nc: interp(xs, t.map(function (r) { return r[1]; }), phi), Nd: interp(xs, t.map(function (r) { return r[2]; }), phi), Nb: interp(xs, t.map(function (r) { return r[3]; }), phi) };
+  },
+  dinExact: function (phi) { var Nd = GEO.Nq(phi); return { Nc: phi > 0 ? (Nd - 1) / tand(phi) : 5.14, Nd: Nd, Nb: phi > 0 ? (Nd - 1) * tand(phi) : 0 }; },
+  /* DIN 4017 shape factors: shape 'strip' | 'rect' | 'square' */
+  dinShape: function (shape, B, L, phi, Nd) {
+    if (shape === 'strip') return { Vc: 1, Vd: 1, Vb: 1 };
+    var BL = shape === 'square' ? 1 : B / L;
+    var Vd = 1 + BL * sind(phi), Vb = 1 - 0.3 * BL;
+    var Vc = phi > 0 ? (Vd * Nd - 1) / (Nd - 1) : 1 + 0.2 * BL;
+    return { Vc: Vc, Vd: Vd, Vb: Vb };
+  },
+  /* Steinbrenner influence factor f for corner of flexible rectangle L×B on layer of depth z, ν=0.3 : ρ = qB/E · f */
+  steinF: function (LB, zB, nu) {
+    nu = nu === undefined ? 0.3 : nu;
+    var mm = LB, n = zB;
+    if (n <= 0) return 0;
+    var s1 = Math.sqrt(mm * mm + 1), s2 = Math.sqrt(mm * mm + n * n), s3 = Math.sqrt(mm * mm + n * n + 1), s4 = Math.sqrt(1 + n * n);
+    var A0 = mm * Math.log((1 + s1) * s2 / (mm * (1 + s3)));
+    var A1 = Math.log((mm + s1) * s4 / (mm + s3));
+    var F1 = (A0 + A1) / Math.PI;
+    var F2 = (n / (2 * Math.PI)) * Math.atan(mm / (n * s3));
+    var Is = F1 + (1 - 2 * nu) / (1 - nu) * F2;
+    return (1 - nu * nu) * Is;
+  },
+  /* Corner factor for a layer of thickness H whose modulus increases linearly with depth:
+     E(z) = E0 (1 + K z/H), K = (E_H - E0)/E0, ρ = q B f / E0, read at z/B = H/B.
+     Vertical strains of the homogeneous half-space integrated over the layer (Steinbrenner assumption):
+     f_K(n) = f(n)/(1+K) + (K/n) ∫0..n f(ζ)/(1+Kζ/n)² dζ, with ζ = n t² and Simpson's rule. K = 0 gives steinF. */
+  steinFK: function (LB, zB, K, nu) {
+    nu = nu === undefined ? 0.3 : nu;
+    if (zB <= 0) return 0;
+    var f0 = GEO.steinF(LB, zB, nu);
+    if (!K) return f0;
+    var N = 96, h = 1 / N, sum = 0;
+    for (var i = 1; i <= N; i++) { var t = i * h, w = i === N ? 1 : (i % 2 ? 4 : 2); sum += w * GEO.steinF(LB, zB * t * t, nu) * 2 * t / Math.pow(1 + K * t * t, 2); }
+    return f0 / (1 + K) + K * sum * h / 3;
+  },
+  /* Schmertmann strain influence factor: type 'strip' (L/B>=10) or 'square'. z measured from foundation level, B width */
+  schIz: function (z, B, type, Izmax) {
+    Izmax = Izmax === undefined ? 0.6 : Izmax;
+    var zp = type === 'strip' ? B : B / 2, zmax = type === 'strip' ? 4 * B : 2 * B, I0 = type === 'strip' ? 0.2 : 0.1;
+    if (z < 0) return 0;
+    if (z <= zp) return I0 + (Izmax - I0) * z / zp;
+    if (z <= zmax) return Izmax * (zmax - z) / (zmax - zp);
+    return 0;
+  },
+  /* Terzaghi one-dimensional consolidation: average degree U -> Tv */
+  Tv: function (U) { if (U < 0.6) return Math.PI / 4 * U * U; return -0.933 * Math.log10(1 - U) - 0.085; },
+  U: function (Tv) { return solve(function (u) { return GEO.Tv(u) - Tv; }, 0.0001, 0.9999, 1e-7); },
+  /* Converse–Labarre group efficiency: n rows (m x n piles), D diameter, s spacing */
+  converseLabarre: function (mRows, nCols, D, s) { var th = Math.atan(D / s) / DEG; return 1 - th * ((nCols - 1) * mRows + (mRows - 1) * nCols) / (90 * mRows * nCols); }
+};
+
+/* ---------- charts (SVG strings) ---------- */
+var CHART = {
+  /* Steinbrenner chart: f (x) vs z/B (y, downward). points: [{LB, zB, name}] marked.
+     opts.K / opts.nu: nomograph for linearly increasing modulus E(z) = E0(1 + K z/H) and Poisson ratio ν
+     (GEO.steinFK); without them the classic chart (K = 0, ν = 0.3) is drawn. opts.dec: decimals of the readings. */
+  steinbrenner: function (points, opts) {
+    opts = opts || {}; var W = 520, H = 420, L = 60, T = 40, R = 30, Bm = 30, pw = W - L - R, ph = H - T - Bm;
+    var gen = opts.K !== undefined || opts.nu !== undefined, Kk = opts.K || 0, nu = opts.nu === undefined ? 0.3 : opts.nu, dec = opts.dec || 2;
+    var F = function (LB, zB) { return gen ? GEO.steinFK(LB, zB, Kk, nu) : GEO.steinF(LB, zB); };
+    var curves = [1, 2, 3, 5, 10, 1000];
+    var names = ['1', '2', '3', '5', '10', '∞'];
+    var fmax = 1.0, fstep = 0.1, zmax = 20;
+    if (gen) { // horizontal axis fitted to the family of curves
+      var top = 0; curves.forEach(function (LB) { top = Math.max(top, F(LB, zmax)); });
+      (points || []).forEach(function (pt) { top = Math.max(top, F(pt.LB, pt.zB)); });
+      top *= 1.02; var cand = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
+      for (var ck = 0; ck < cand.length; ck++) { fstep = cand[ck]; if (top / fstep <= 10) break; }
+      fmax = Math.max(fstep, Math.ceil(top / fstep - 1e-9) * fstep);
+    }
+    var X = function (f) { return L + f / fmax * pw; }, Y = function (zB) { return T + zB / zmax * ph; };
+    var s = SVG.open(W, H, 'aria-label="Διάγραμμα Steinbrenner: συντελεστής f συναρτήσει z/B για διάφορα L/B' + (gen ? ', K = ' + fmt(Kk, 2) + ', ν = ' + fmt(nu, 1) : '') + '"');
+    for (var k = 0; k * fstep <= fmax + 1e-9; k++) { var f = k * fstep; s += SVG.line(X(f), T, X(f), T + ph, 'grid') + SVG.text(X(f), T - 8, fmt(f, fstep < 0.1 ? 2 : fstep < 1 ? 1 : 0), 'lbl-muted', 'text-anchor="middle"'); }
+    for (var z = 0; z <= 20; z += 2) s += SVG.line(L, Y(z), L + pw, Y(z), 'grid') + SVG.text(L - 8, Y(z) + 4, z, 'lbl-muted', 'text-anchor="end"');
+    s += SVG.rect(L, T, pw, ph, 'thin');
+    s += SVG.text(L + pw / 2, 14, 'συντελεστής επιρροής f' + (gen ? '  (K = ' + fmt(Kk, 2) + ',  ν = ' + fmt(nu, 1) + ')' : ''), gen ? 'lbl-load' : 'lbl-muted', 'text-anchor="middle"');
+    s += '<text transform="translate(16,' + (T + ph / 2) + ') rotate(-90)" text-anchor="middle" class="lbl-muted">' + (gen ? 'z/B′ = H/B′' : 'z/B') + '</text>';
+    var path = function (LB) { var d = ''; for (var zB = 0.05; zB <= zmax + 0.001; zB += 0.25) { var fv = F(LB, zB); d += (d ? ' L' : 'M') + X(fv).toFixed(1) + ',' + Y(zB).toFixed(1); } return d; };
+    var isStd = function (LB) { return LB >= 50 || curves.some(function (c) { return Math.abs(c - LB) < 0.01; }); };
+    curves.forEach(function (LB, ci) {
+      var hot = points && points.some(function (pt) { return Math.abs(pt.LB - LB) < 0.01 || (LB === 1000 && pt.LB >= 50); });
+      s += '<path d="' + path(LB) + '" class="curve ' + (hot ? 'hot' : 'muted') + '"/>';
+      var zl = zmax - 1.2 * ci, fe = F(LB, zl);
+      var lx = X(fe) + (ci >= 3 ? 34 : 0); if (gen) lx = Math.min(lx, L + pw - 30);   // keep the label inside the frame
+      s += SVG.label(lx, Y(zl) - 6, 'L/B=' + names[ci], 'lbl-muted', 'middle');
+    });
+    // interpolated curve (dashed) through each reading whose L/B is not one of the drawn curves
+    if (gen) (points || []).forEach(function (pt) { if (!isStd(pt.LB)) s += '<path d="' + path(pt.LB) + '" class="curve hot" style="stroke-width:1.6;stroke-dasharray:6 4"/>'; });
+    var placed = [];
+    (points || []).forEach(function (pt) {
+      var fv = F(pt.LB, pt.zB), txt = (pt.name ? pt.name + ': ' : '') + 'f = ' + fmt(fv, dec), lx = X(fv) + 10, ly = Y(pt.zB) - 8;
+      // keep the labels of neighbouring readings apart
+      [-8, 20, -24, 36].some(function (dy) { ly = Y(pt.zB) + dy; return !placed.some(function (q) { return Math.abs(q[1] - ly) < 15 && Math.abs(q[0] - lx) < 8 * txt.length; }); });
+      placed.push([lx, ly]);
+      s += '<path d="M' + X(0) + ',' + Y(pt.zB) + ' L' + X(fv) + ',' + Y(pt.zB) + ' L' + X(fv) + ',' + Y(0) + '" class="guide a-draw"/>';
+      s += SVG.circle(X(fv), Y(pt.zB), 6, 'marker a-pop');
+      s += SVG.label(lx, ly, txt, 'lbl-load', 'start');
+    });
+    return s + SVG.close();
+  },
+  /* Schmertmann Iz diagram for a given B/type with layer midpoints marked. layers: [{z, Iz}] (z from foundation level) */
+  schmertmann: function (B, type, Izmax, layers, zTop) {
+    zTop = zTop || 0; var zmax = type === 'strip' ? 4 * B : 2 * B;
+    var W = 360, H = 420, L = 50, T = 36, R = 20, Bm = 24, pw = W - L - R, ph = H - T - Bm;
+    var X = function (I) { return L + I / 0.8 * pw; }, Y = function (z) { return T + z / zmax * ph; };
+    var s = SVG.open(W, H, 'aria-label="Διάγραμμα συντελεστή επιρροής παραμόρφωσης Iz κατά Schmertmann"');
+    for (var I = 0; I <= 0.81; I += 0.2) s += SVG.line(X(I), T, X(I), T + ph, 'grid') + SVG.text(X(I), T - 8, fmt(I, 1), 'lbl-muted', 'text-anchor="middle"');
+    var steps = Math.min(12, Math.round(zmax)); var dz = zmax / steps;
+    for (var z = 0; z <= zmax + 0.001; z += dz) s += SVG.line(L, Y(z), L + pw, Y(z), 'grid') + SVG.text(L - 6, Y(z) + 4, fmt(z + zTop, 1), 'lbl-muted', 'text-anchor="end"');
+    s += SVG.rect(L, T, pw, ph, 'thin');
+    s += SVG.text(L + pw / 2, 12, tsub('I', 'z'), 'lbl-muted', 'text-anchor="middle"');
+    s += '<text transform="translate(12,' + (T + ph / 2) + ') rotate(-90)" text-anchor="middle" class="lbl-muted">βάθος z (m)</text>';
+    var zp = type === 'strip' ? B : B / 2, I0 = type === 'strip' ? 0.2 : 0.1;
+    s += '<path d="M' + X(I0) + ',' + Y(0) + ' L' + X(Izmax) + ',' + Y(zp) + ' L' + X(0) + ',' + Y(zmax) + '" class="curve hot a-draw"/>';
+    s += SVG.label(X(Izmax) - 8, Y(zp) + 18, tsub('I', 'z,max') + '=' + fmt(Izmax, 2) + ', z=' + fmt(zp, 1) + ' m', 'lbl-load', 'end');
+    s += SVG.label(X(0) + 6, Y(zmax) - 6, (type === 'strip' ? '4B' : '2B') + ' = ' + fmt(zmax, 1) + ' m', 'lbl-muted', 'start');
+    (layers || []).forEach(function (ly, i) {
+      s += SVG.line(L, Y(ly.z), X(ly.Iz), Y(ly.z), 'guide');
+      s += SVG.circle(X(ly.Iz), Y(ly.z), 5, 'marker a-pop', 'style="animation-delay:' + (i * 0.12) + 's"');
+      s += SVG.label(X(ly.Iz) + 8, Y(ly.z) + 4, fmt(ly.Iz, 2), 'lbl-muted', 'start');
+    });
+    return s + SVG.close();
+  },
+  /* Consolidation U–Tv curve with a point */
+  consol: function (Umark) {
+    var W = 420, H = 260, L = 50, T = 20, R = 20, Bm = 36, pw = W - L - R, ph = H - T - Bm;
+    var X = function (Tv) { return L + Tv / 1.2 * pw; }, Y = function (U) { return T + U * ph; };
+    var s = SVG.open(W, H, 'aria-label="Καμπύλη βαθμού στερεοποίησης U – χρονικού παράγοντα Tv"');
+    for (var t = 0; t <= 1.21; t += 0.2) s += SVG.line(X(t), T, X(t), T + ph, 'grid') + SVG.text(X(t), T + ph + 14, fmt(t, 1), 'lbl-muted', 'text-anchor="middle"');
+    for (var u = 0; u <= 1.01; u += 0.2) s += SVG.line(L, Y(u), L + pw, Y(u), 'grid') + SVG.text(L - 6, Y(u) + 4, fmt(u * 100, 0) + '%', 'lbl-muted', 'text-anchor="end"');
+    s += SVG.rect(L, T, pw, ph, 'thin');
+    s += SVG.text(L + pw / 2, H - 4, tsub('T', 'v'), 'lbl-muted', 'text-anchor="middle"');
+    var d = '';
+    for (var U = 0; U <= 0.995; U += 0.01) { var Tv = GEO.Tv(U); if (Tv > 1.2) break; d += (d ? ' L' : 'M') + X(Tv).toFixed(1) + ',' + Y(U).toFixed(1); }
+    s += '<path d="' + d + '" class="curve hot a-draw"/>';
+    if (Umark) { var Tm = GEO.Tv(Umark); s += '<path d="M' + X(0) + ',' + Y(Umark) + ' L' + X(Tm) + ',' + Y(Umark) + ' L' + X(Tm) + ',' + Y(1) + '" class="guide"/>' + SVG.circle(X(Tm), Y(Umark), 6, 'marker a-pop') + SVG.label(X(Tm) + 8, Y(Umark) - 8, 'U=' + fmt(Umark * 100, 0) + '% → ' + tsub('T', 'v') + '=' + fmt(Tm, 3), 'lbl-load', 'start'); }
+    return s + SVG.close();
+  }
+};
+
+/* ---------- tables ---------- */
+var TABLES = {
+  din1: function (phiHot) {
+    var rows = GEO.DIN_TAB.map(function (r) { return [fmt(r[0], 1) + '°', fmt(r[1], 1), fmt(r[2], 1), fmt(r[3], 1)]; });
+    var hot = -1; GEO.DIN_TAB.forEach(function (r, i) { if (phiHot !== undefined && Math.abs(r[0] - phiHot) < 0.01) hot = i; });
+    return table(['φ', m('N_c'), m('N_d'), m('N_b')], rows, hot);
+  },
+  din2: function () {
+    return table(['Μορφή θεμελίου', m('V_c\\;(φ≠0)'), m('V_c\\;(φ=0)'), m('V_d'), m('V_b')], [
+      ['Λωρίδα', '1.0', '1.0', '1.0', '1.0'],
+      ['Ορθογώνιο', m('\\frac{V_d N_d - 1}{N_d - 1}'), m('1+0.2\\,\\frac{B}{L}'), m('1+\\frac{B}{L}\\sin φ'), m('1-0.3\\,\\frac{B}{L}')],
+      ['Τετράγωνο ή κύκλος', m('\\frac{V_d N_d - 1}{N_d - 1}'), '1.2', m('1+\\sin φ'), '0.7']]);
+  },
+  din3: function () {
+    return table(['Συντελεστής', 'φ ≠ 0 (DIN 4017)', 'φ = 0'], [
+      [m('K_d'), m('\\left(1-0.7\\,\\frac{H}{V+B\'L\'c\\cot φ}\\right)^3'), '1'],
+      [m('K_b'), m('\\left(1-\\frac{H}{V+B\'L\'c\\cot φ}\\right)^3'), '–'],
+      [m('K_c'), m('K_d-\\frac{1-K_d}{N_d-1}'), m('0.5+0.5\\sqrt{1-\\frac{H}{B\'L\'c}}')]]);
+  },
+  bc: function (phiHot) {
+    var phis = [0, 5, 10, 15, 20, 25, 30, 32, 35, 40];
+    var rows = phis.map(function (f) { return [f + '°', fmt(GEO.Nc(f), 1), fmt(GEO.Nq(f), 1), fmt(GEO.Ng(f), 1)]; });
+    var hot = phis.indexOf(phiHot);
+    return table(['φ', m('N_c'), m('N_q'), m('N_γ') + ' (Hansen)'], rows, hot);
+  }
+};
+
+/* ---------- App shell ---------- */
+var APP = (function () {
+  var cfg, state = { exId: null, step: 0, params: {}, playing: null, showAll: false };
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+  function ex() { return cfg.exercises.filter(function (e) { return e.id === state.exId; })[0]; }
+  function params(e) { var pr = {}; (e.givens || []).forEach(function (g) { pr[g.key] = (state.params[e.id] && state.params[e.id][g.key] !== undefined) ? state.params[e.id][g.key] : g.value; }); return pr; }
+  function defaults(e) { var pr = {}; (e.givens || []).forEach(function (g) { pr[g.key] = g.value; }); return pr; }
+
+
+  var UOP_LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAZABkAAD/7AARRHVja3kAAQAEAAAAZAAA/+4ADkFkb2JlAGTAAAAAAf/bAIQAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAgICAgICAgICAwMDAwMDAwMDAwEBAQEBAQECAQECAgIBAgIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD/8AAEQgAUgD6AwERAAIRAQMRAf/EAOYAAAEFAQEBAQEBAAAAAAAAAAAGBwgJCgUEAwsBAgEAAQQDAQEAAAAAAAAAAAAAAAQFBgcCAwgBCRAAAAcAAQMDAgEGBwkJEQAAAQIDBAUGBwgAERITFAkhFSIxMzUWFwphMiM0Njc5QVFiY1ZXGDh4UrJUtFW1d7g6cYGRwVNkdEVlJka21pdYGXkRAAIBAwMCAwUCBgkLEQkAAAECAxEEBQAhEjEGQRMHUWEiMhRxI4GRQlIzFaHBYnJDNDUWCLGCklNzsyR0dTY38NHh8bLCY4OTo0RUtCVFVRei0sOElLUmdjj/2gAMAwEAAhEDEQA/AN/HRo0dGjUUeUvNXjvw9qitm2u/RcE4Okc0TWG6xHlonF/DySQjodExnR/VHt2MJQAQ7iUDCHbqIdxd6Ynt5/ozzusyy1W2hAaUjwZ6kJDH/wAJKyKd+PI7anHZnp53T33di2wNszQA/FKwIjT21bxI9gr76ddZpOQP7xRtl0cy8dxUyKLrNdY+sVS63kSPnaLYTkSI7WbKHQjmJfJQvYVlG5wEwdy9+q7vO6O7siw+quoMTbv8sVuonuCPYZpVKV/udvt4MeuuoML/AEbMBiEV+6Lh7q8P5CEolfYAvxH8ZGqur98ofyYXKMdWqT5Fz8FDhHQk4ijVWSDBmdjPzCkM2TZCMe+S9wykEhK4RFYp0hEA+oj2BuW0sbu5FtfXmUurgu6nzLyZQGReZ+COSJQCN1ISh92pevp32Vjj5FnjrYSAkVZFY1AruWqdx0Pjris/kG+TalzKItOVFrdvV7rG0qLI/dx71hMPJNkMjHyzYTw6P/u64aqEEHBhIIicQ8e5FPH22tMCU862lycLLbtKxS8ugyhTxKn78jmDX4aEbe8VZL3tLtuZOJsLUrxrQxJt4ezrqY2HfvDnN/NCsXOyUuq7NTO4KryabI9bmlo8j4Y1WRauUzrleNTvSCkmucUW5lw8PLy+nUitz3DYyeXh8y8zqf0N9Gk6k05cfNiEMytx33aQgfFxI1Xea9M+1roEpbNbyfnQsVp/WNyQ/YAv2jWkPhN8xXEXmiLOuQ1n/ZtqKyJTLZ5elkI2QWVACFU+0vVDEaSSYKGHsYhhJ27ABzD9OpHZd8rbzJZd2W5xty7BUl5+ZZyseipcAL5bt4RzpEx6KXOqcz/pxlsUrXOOb6yyXc8VIlUe1o6kkDxZCw8SFGrX+p9qutHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNU5/Kd8ptZ4Q1hLPc9SaXPkbc2gp1utJj7tGroOuyKE7ON0AUVE4qKF9u38ROscSgAD3+lYd4d4XMVy/bvbrqmQRQbm5IDLaqwqFUH4XuHX4lVvhjWkkgIKI99ejfo3c9/XP64zHKDtWBviboZSOqqfBR+U3+ydYmdLuWn7Pc5bV9nuKl8v037ybipKwSSElUVpCDcqvLLnsmRZZNtByTdiUDpMwVTTV7FIJ1DLpqBWtuttaK0NoJPjeszsWNw5k2W4LmrSVOxY1p4BQpXXfeMssVhLFMRhIBb42IBCqLxcKwokq0FWUnq1CRuaDiRoombaBtN/GIwHPbfrM7MRchES0HBwMoNfYoTkClEmi0HCzsXiDeNOqqdNR2ugICmiUhTET8z5NcxWcMdtkHEc5kUxKv3k8jK/KqxxqSxbYEIrdSSQTQaspe43E4wz9xXEFnbxsGDu6hjxYtyO1KtsDxB6mtCaCwWl/C/zkscexZ2ydyTKCJwhIX7NZ7dEO7KnFBNjZyMJGFjUVJAFEpw3uAEwiYpigUDeAdulP19wZi0ONnMpfn9/NBbnlw8uojeUzLVNqGIfZXfVOZb1a7Bjdmszc3QLV5RwyFCacahyOPy7bHSrtHwpc2YL2j+v7PiF2fxr1GSj41/ayQQg/bpyINTsEbQ0BuYyIzDr0kylKQh1jCUvfsPW36uWFWjuMWAjrxJhurYsQeJO0kkDNXitaVJoBqMD1N7QvKho7uEEdTC7D8JjDU6DVZ/ITjFyt4wtF4zbMUnqig5qTKiN717RxL1xxUWEmhJt2zGXjlXEMiZZRqkn7pUEzHQL4gAHMY4vFhksVdX62zSSwX3nGcW86GGRnKlSyhwPNUAk/dM613rQAacYLzEZqIz4m4injrvxYEg+xh1B9xFdRyhoWJj4BG0R87IRU/XW5rSvdYN87amrEy4XFlSqVHIk9ms6ssq7ZKunCySyQs24+ZTKEQVKd7nuZbm4awniSS0mPleTIoIlQCs0rVqBGoIUKQebbEAspDJeWPGrrUODUEdQfCmtSnw8/NlY1pur8VuZ0wr7qVTZMcu1udTMwXdg4T7RkJZzLJIkOZ2n4g1dABU1y/xexgAimqyyEnZJBWRrjsjlxarGR8ea0qG+JntAaB1Yl7X5gTCCEp/vLsePLK+QxiCPNAElAKLceJoNgs3iKbSdD8ZqddCaiaqZFUjkUSUIVRNRMwHTUTOAGIchyiJTEMUe4CH0EOrZVldQ6EFCKgjcEHoQfEHVCMpUlWBDA0IPhr/fWWvNed24Bo1cuhRcOAbN1nAt2iQrulwRTMp6LZAogZZwr4+JCB9TGEA68JoK6yRebhKgVIFTsBXxJ8B7dQ4pnOvINFG2lotO5BWo1Cus7nF0CH496u4/Vm+1j2v6w1KUMatEInMw4PURWIQTkAFSiBhAwD03R5S3m5eUszcGKtSNtmHUHbqNTq/9O85ixAcjPjIRc26Txcr23HmQyV4SL958rUNCadDttpT55zByjTNglsGgYjVo7Ua9WYu52Wu23JL7Ty1uqzqkmhATk1KWGFYRTRnPPIdygzAFjKLrIHKUv4TCGyHIQTXBtUEgnCgkFGFAa0JJFN6GmkeT7HzOJwadx3L2b4iWZoo3juYZecicS6KqOWJQMpbagBBrvpydY3jLMRdZgy0u0N6482TT67judNlW7pypYL/aUny8PDpg1RVK0TVQjVjHcLCmgn2KUxwMchTbri6gtSgnbiZHCL72PQfsaasN27mO4Eu5MTCZUsbR7mcggcIYyAzbkVoWFFFWO5AoCR0dh1qr4dn1g0+6s7U5qNTYu5eyuahU526SMNBxzF1JSk66g62zkJg8TFMmZ1HKqSKnpEDyEO3cQ9uLhLWEzy8vLUVNATQDqaDeg8da8HhbzuHJxYjHtCL2ZgsYkkSJWdiFVA8hVeTEgKCRU6+ud63Qdcyys7PmE6je89udWRuFVmq4mo9NOxDhqd0kmyZCVN0EoB0zIKM1CpuEXZDIKEIqUxQ9huIriBbmA8oWWoI8R/r+727axymFyWEzE2By8ZtsnBMYpEfbgwNDU9OPiGFVK0YEgg6jRL/IPx8r+WXjap5vrkNmma3h5nF7skji+jti1q4Rk8eqS0W/izQH3k6URayljHLpFuo0SeqkTFT69wRNl7RIGuX8wQo3FiUbY1oRSldjt7K6lkHpn3Nc5m3wFsbKTLXduJ4UW6gPmRMnmKwbnxq0f3iqSGKgmmnBU5YURrP1+rylG3WEnLclYP1TaTWI6HGo2SQrNck7bJwEVJOIUsUexnrsM7dNmCi6Tl2RsqCJTmIYA2/XxBwjJKGatKo29ATQGlK0BIHjTTYOzMi9tLeQ3GOkt4SnmFLuBjGsjrGrsoflw5sqs4BVSw5EV0jc75249rdTYXzMafyCvFMlHUuyjrLA8edZXi3juAl30BNtkFVqw3UMrFTkY4aLgJQ8F0Dk/KUetcOUt7iMSwLM0ZruI2psaHw8CKaXZP06zmFvWx2WnxlvfoFLRve2wYB1DoTSQ7MjKw9oIPjrr0fmrkWjSmuQVRgdjkZ/CgZJanBOMa0CKmKvJSUdHzUdBGYS0KyXlJ99ASaUgkzZA4WMzH1O31KBsoslbzNIsYkLxfMODAg9abjc0NaDw1oyPYWbxUNjcXslittka/TuLqFlkVWZGequQqB1KFm4jlt7dIN38k/FphhVN5LvpjRGmIaDbY6l0+/Ock0RGLl5mXcrx0Usoievg+h4OSmGx2KMi/SasVHhQSBXyMTy1HM2ItVvSX+mduIbg25Ow8NgTtU0FdOSelXeEncU/accdq3cFtA0ssIuYCyqoDMAedGdVIcohZwu9NjR0pnlrRK2tXi2ag7zW2Fjt1UpSE/OYnfY6sxUtc7DHVeEc2WwrxRYmtQhpeVQTVevVUWyXmHc3cQAd7X8SEB0lUFgKlGoCTQVPQCp6nTPB2XkbpZTaXOOlkigklKJdQtIyxI0jiNA3KR+KkhEBY06ab+Z+QfCa3R1NLscDt8JnoW9OkM7o8xDRFq5MTb67/s9rx4GUjoZ82mom3WdRBKKethUavSOkTlOBT/TS2WtUi89xKIeVOXBqE8uIoabgnoehqNOdv6Z9xXeQGJtZMfJk/I80xC7gDqgi85+as4KNHGCZEajIVYEba71m5vZZTHkwytVH36ANX87terzLiTwrQ2rVpQKO8gWNssCCykOH3gkCpZWh3TdgDp2gip6qiRU+xhzfJwRkiRZRRCxqjfKtKnpvSo6VOk1p6f5i/SOSzuMbIJbqO3ULdwEmaUOY0I5fDz8tgrPxUkUBJ09OYbVUdgyeH2misbe/pFkr5bVVjSFRm4Oes9ecxyctFSsJW5lqymXLafYLEUYeaKZnJTlEodjAIqYLmO4txcxBjEwqNiCR1BAO+46aYcvgL7B5qTA5FoFyEUvlycZEdI3DcWV5FJQFCCHoSFoa6Y2sc88FuOOaTvdcS1ORy3JJSyQ98sAZBoTdzDvaQtKN76CUA6gULBJoUJeGcEl1GzVYjMxBAwiIG8UqZW1ktnu08wwRkhjwbbjXltSp403p01Ibv057ksc7adt3Rs1zF6kbQp9TCQwlCmH4w5RTMGBjDMC1fs1J7PL9VNVoVL02iSqc7StBq0Dc6pMJJqokk69ZYxtLxDz27giTlsddi7IYySpSKpGESnKUwCALoZY54lniNY3UEH2gio1EcnjbzD5KfE5FDHf20zxSKaHi8bFWFRsaEHcEg9QaaaEnKjKXuy6Rgde/XK36dkVcgLPo8NU6PZJphVWVrhnk7VWMjYUWJYD79Y45goZnHkcndqj2/kwAQHpP9dAbl7ROTTxqCwCk0qKip6VIGw66ez2dmY8Fa9yXXkQYi9leOBpJUVpDGwSQqhPPgjMAzlQo9ukjQOc/HLRcttG1xlonoLLqnZnNKf2260e309CRujGwOak+p1Zip2HaWC1Wlta2oxYMI5o5cryJitkCKrGAnWuHKWc0DXKsRArcaspHxVpQAipNdqAVrsN9Lsn6ed04vMQ4CaGOTLzQiURxSxSlYigkEsjIxSOMxnzObsqhKuxC76+1l5n5XnxIaT1uuaxjVMn5ONho7SdPziaruetpOadpMYZrarEl9wJnYSrxwmiirZE4hH1jlSMcqhgIPr5GCGjXAkjjJpyZSFqelT+TX91TWNp2HmMmZIcLLZX9/GjM0FvOjzFVFWMaHj5/EAkiAyGgJAIFdSt98y/4Y1/mvvv5wl/Mv8Ahn8f+a/4z+J/D0uqPbqG+XJ+aetOnj7Pt92ovc0uUVV4fcdtB26zqpHVr0UqhWoo5yAtOWh6QyELGoJmHuqKrsxRMAB9QDt3DuHUT7z7hk7fxHOzCtmLlxDbKehlcE82H5kShpZP3KEVqRqZ+nvZt3313VbYC2BETtylb8yJfmNfDbYe818NfnZXXQ7DyB0G97JsNhfOrjoMk6k21r+4C6h63Ig4eHYQcs4ZC6kaomU6aRGTg6KhfSKcfREVxXRpVYXx0S21sTM4YvMX/Szs5DSS70EjMSS4BFDQAgKEP1AssdbdvY63wuFiVbG2QL5dKMy0ALKDQSbV5Co3p8Xw8Wm3wH4EXLndcZG2215L1bj3XZuKZ26yRLBdvP6zbmvum8bFQEMVz7OQvEq2UUK6cpemVIPVVOZMQdOCeIlw9wMVigBdqBzkK+YLZZfkiiXYyzSFT5EBYKFUyyssKbwP1F9Rcf6d2C21sqTdxSoxijZhxgj2LM70qsKGlAak/CqhiUU7OcX4zZHxyz1nVKtToul1VgyKT9S6cuk3K4MUOwn0C3MxbTtxl3JgAV0wMlFgoIlBusIesef47tvFdu2r3d6He4dfvKSBnc+y5uBR5DXbykCWyfKkJA5HhLP93Z7u7KG6up2numbaWQGg/uERqkSjwbeUjcuvyjr2LWQq0c4RiGdapFebG8Dg0RLFtkfIBFJRdVo3R8FRABEUkwE3buJ+xAN2Y8l3nd20bQY2O3tLIbEKOAHsLFQKfvRv+dtXWdl25HdSLJdvNc3Z9p5E+0AEmo9529m9NJus7xIzCR04ecjrq2V8k3wLm+4tAIf+OVRP+ImAdvwkAR7dvxCId+mux79zC/dxypeK3zcvjWnj02HuUE0/K0tvO07NPjmja2cdKfCf9f7T+LTkhn2f6/VpWGUhIOIUeJLIzVYUj283R5gihfBUZenOSoxZiLAfxO5aCzkCmEfB0H92bWmOwXeWNeBoYoLkGrRgc4SR+X5fwhT/AMJEY5lPyyjUdlyOW7cvkmEkksY+WSpWVfcsgqx/eOHjI6xnWTT5SPiBdYaW08hOLsHIQ8ZX0l5vTceYqGlU6/CuVBQcXzMHyjYHD2pkUWEFE/SI8iVTAUSpKegZzHJDfduXIxed5S4clVWV2LPAWYLH5sm3n20jEIs7ASRuVhugeaSPffZ3fFv3JGllfsv1rbRyAcRIQKlHXcJMAK8QSkigvGdmVc/0s4Y31+9m1nbx/ernIIK06EqraQfvqoWE8m0OweOx9udUHDdqig2SaJqKJlKR8qun4Ckq+2wfHQrbKqrjLdCJWlKqsvPdyBv0JJYsQDvGFavJZRfWNSSa8vDW4P4IPkDkeUuFPcR1OWFztuEINod4s+VKElZagkPtIuYWIcwKKumpieguIAPZUhwDsUhenDs+7OHyL9oyMWxxiM9gx3+4qBLbVPU2zMpj8fIkQfwZOue/U3twW0y9w2y0SZ+E4A2EtCVkp4eaAeX7tSfytX49WTqpdHRo1Wb8bX6Q+Qj/APpRyT/5qzrpkwvW7/x2T/e6tn1V/Rds/wD6pY/7qfXiyb+1v5i/7IfE7/5027ot/wCX7j/F4v6r6zzX+hXBf5byP96tNMD8gkBc+T6nJGpZ7kmn3+SwbN4OAxK80YM1VgqZyjYSta3eTlXKtq0GrWJOQgm1apTAysayeqJoPpJuUTKHUR6SZZJL3zkijd2iQBGXjQS1Dk7sDtRBsD1Ye7Ul9M7mw7RGKvcne2ltFkbt3u4ZfPDy48rJZqo8uGROLmS6ejsoJSJjsA2plPNwh+SHxrWveYMU02en8QL7bl2yfkBYqZe5ZOhYoVQFOxyLwNgSdM1Sm+pVEDAP1DpxNyt5hmuk6PbsfsPE1H4DUagidvT9q+q0PblxUyWmbhjB/OUXCcG+x0KsPcdRCWbynxc2WO2Wqxrt78eGzqwEtudHg2bh2TiBp9kax6DjbqXENCrKI4ddZJUg2qMbk8IV8f7g2J6SiyPTfRsG4uYx/wB0SULqP4Jj+Wo/Mb8oeB+IeI1N1aH1etXwV46r6nWAdbSVyB+srdCxFpKx63cSj/B5GNZUHlOeQVtIzl2+i5X4pOeE1XXsbLRc3vmsTcPKRzxB7ESzaS5Xw7yPkmcgxMug7YP01CKEWSE4HIbyL3+nWvIkNgbpkIIMrEHwNZRTS7smOWH1k7cguldJo8bboysCGUrjmBUqaEEbihpvsdWhUdzyWktejWus07Jo/LWOcykvCydAn5q2uU9MJOwcc3CRcW6oVWShDJVN++KyFmVcrgizoHByCREp3uI3puALhYxAEJHEk/FUdagEbVpTrvXw1UWRTtSLCO+FnvWy7XSq6zIkY8jg7HiI5ZFf7wJz5U4kJxBqxEZ/h8/1DM6/6SeSX/WQ1fpD27/JSfv5P742pZ63/wCka6/xSx/7Db64nDv/AFnvlx/2hc5/6r+cdY43+PZD+7L/AHtdKO+P80eyv8mT/wD3CfXH+OKm5joXxB4ZS9ojK5MZNYcNtTDQ2NuUbIVs1TGxW1aZdS7x2oghGtY5okZx7v1EjMzJAuVRMyZTlxw0cE3b0UVyAbcxHlXpSprX2fb4ddb/AFTvstjPW7I3+BeWPNRZGMwmOpfzOEfEKBUsWPw8aHlXiQQaaez486lo0Fx0XpWjWF9pOTxFrnIjjRaNBi3bbSrRxpblafs4capGSyYgvKIN/VQjnCqaTp9BIsXLtBu5VVRIqxEcy2flTEvAGIjLD4jH+TyB8fYepWhIB0wep17i7nugX+LiW0zLwo1/HCwMEd8a+eLdl6KTQuoJVJjIiMyAMUF8taKDfhq2btUkUGqHIbiEi2QbkIkgiglyWysiKSCaYFTTRTTKAFKUAKBQAA+nWnuGn6t26edF/fF05eirM/fZZyS5xeSJJ6k/QXFSdS05btWp+L3JN4o3RM6b8d9uboOxRTM6Qbu87nFHaCC5i+omk5O0SMoUBApxSII9/EOzhkAPoZj4+S/+5OoX2U7ju/FICeByloSK7EidKEj2ipp7Kn26iVwqlOX6fDrikSv0bjU4gSccsULCuJXVNRYSriILnFcCOXlGLTHJJozk1WYEM4SRcLoprCYpFDkADCgxrZD9XQcFh4+SlKs1acR1+A76mnf0PZB75zJubjKi4/Wt1zC29uVDee/IKTdKSta8SVBIoSAdtRb4rP3zT4suYKtibxSMrI7XzvhpxlHLOH0IErZNvvkFIsWDh82Zu38SZ9JHSROuikqsiICdMhhEoILAkYK4505GWcH2buwP4NS/vGON/WDBi1LmFMfiGQtQPxS0hdSQCQGooJAJAPQnrp0eOOstuD8xyo4X2xq7kGGHGDbuH0AkdQJHQsI2+zrsqZktYOqkczqWz/cJVWnI9xMCbd9HfQEg7gos5xjGnxsnyxfHEPzkc7KPer/B+EaZ+6cM/qDBh+/LNlWTIf4Jk3/JhvLSMGW5k9izWii5PtZJfHX14M0R/l/Pvm5VLE9Qlb5PYXxB0TUJ9sJ/b2XTra53KQu0yzKoQh0ohOTcAyjUewA1i2jZAPokHRi4jBlrmNzWUxQsx9rHnyP2V2HsAA0eoWRjy/pt2/e2qlMdHkcnBboesdvGLQRKf3XEcnP5UjO3jquvifNiO6fGjTbccgZhJctflmtka2fKD9lkd0rOkaA0zw7tJQ3tlZyChpiRWiQMHmRy5OdP8YAIM9g3+FWUcn6A3F0fcXDNx/CATT3nVn952/8A+O92X1l/K6YTtyNiPnW0kghM9D14O6oJPDioB2OtIXIGn0/QMK2Sk6A0j3tItOYXmFtKEomiow+yPq1JIyC64OCmST9ogYVSqD2FI5AOAgJQEJldxxy2skU1PKZGB+yh1yx21fX2M7ischjWZchDeQvGVrXmsilQKe07U8Qaa/P7/btzc/yr0n+yz/Vf87Lf6sH+Wf5fzP8A7Q/Of4fVT/VZP85/4jTx/Rfnf7OvpV/Nz0//ALTa/wCePmdF/lD+1fb+46e7Vpv7x1yQXsWvZVxdj5kGFdq0UhdLmfusu1JJzaxUYs71u0Io5WTZNSisZMhTKeSBfEBN9OkHcs75bvG4mAL2+KgEEagjeedVmnYV2B8vyIwT0q48Tqmv6MeBjxmCuO55U5Xd05SPwPBKigJ6Vblv031R1Us/vu06VlXHqtWgtlmdFsdfrzJSuITsREBCOfbi3dOYkzONr80DVr6i6bxFJUfUbCRQ5j/UIeZYrSCXIw2x+pB4xxtxZ3nduCIGqzrzdlUqSNmqBTXRtzksbh8Zd9x3MflW1tE7tzKswYVrRqs616FSRsagU1vt415ZmHGXKqhUKy0bNK/RoFas0Js2I2FaRUQEGNmvJyKqJC6l7zNtFRTcm8jFiG7fsYvqr+pYPb0eN7Ux31N7IJL5uZVhQtLKxpNcAEjeZ1KReCWscSigLV+cXdmWzPembmvbgkzTyB5ia0QdYodgaLChFV8Zmc70WiR1xWeuEWZy0lJlmZi4VlTNIt+oV0uyKmp5vEnKHpqqOIg3ZygBzCmsYgplIYBKI113Zc5LM25lgllWVG8wKrdVFamuxPHqpJox+FRShL929FZ42YJKkbK44VZdg3sodqN0NBUVqT7GRkpg17QpLRdOIVnKvLvZS0Rr8hlohzHRMI5l3NvQjECkO8g0Itr90BIoj3WTFv5Cr2DpisL0Zr6VFSMzwszyq4qgEaM7ScBQsiqPN4itSoSvIgafntv1Ubh6uIJkVYmXZ6u4UR8jWjlj5VT4HlQLpaOWkfSdSk52Vla83iZuqoNYRWutWcapd5KHTQevPYQbaSkBbSBGVgYeIqKgY6Sgn7gVIwJyHMR2+IzMl7dywJZyQAI0SqvntGAzcYw7ENxljAqdwa7BTxabOSbJYdLW3jla5jnJcSFm8lXJUcnKrVapJ0GxFNywr78qNZpS9u740mGjFmyNMQb8gyBFzPJSPLBuPtake7TFAY6EYzBQbL+Q9lgOBvDsqBm7tJctPkj3NFOkcBLx8S1TWPgePFxQqquOLVpy5VpQ629w/QQ44YWSJnlIRwQtKK3McuS78mZDyWnSlK1FJ1WGEaaRUTETSYuJpm1XXiSyKKhm6wOmZ2j2GmQVKBnUFaGRlGb4nbxOgr5kD1E0jl6CuraDubDlCqPchDxDg0IZeLJJXrHMtUk8OJ5L8SqwqS1uJcLkakssBYBipFRQ1DpTo8ZoyHwIodiwOAT5GOLanFTmM/q+fOX1SyXfUG14paBIZvLqNUHzh0Etn7qLUIVJ8aOtRjR7hl5FbKqK+mqUyaYAFXY+VEsZrC9Vp58dQxGRyrm3kFYnd/CWFVeGR6chLA5UgtrsTtvJfzhwKX0vE3sZMctOnNerL+5daSL+5YaSvx47lLcSvkFw/QzOLFGQ+iTpate4m0GiGk6pB3iUWixczTGDOWPZEcyfpuWqQppGSSOIAUSeCh1t9emPDx5q38tp8POkytFzKNEg43Eas/xNW3eRWNSCwU9QQGnuPBJlsXc44iomiYD3OPijP4HA/BUa/R+TUIqmRVMxTpqEKomco9ynIcoGIYoh9BKYo9w6vBHWRBIhBRgCCOhB6HXGTKVYqwowNDryyThFpHP3bh+3i0GrJ04Xk3Z0U2sciigooo/cncnTbkbsyFFQ4qGKQClHyEA79ek0BJNBTrrOJWeVUVS7FgAorViT0FN6noKb6ra4un408bXewS7Xnfmelxm4albNrtCFn0DCo9s10m7jEp2GTgH9VcRCjaFcNYRFNKPVM4Ij2ExT9xN3ZrE2VkZGF1G6yyFzVkHxNSpFKbbdNWr3eO7O6ksYH7cu7SXH2cdrGY4btiYIuXBXEgarAuSXHEnoRSmuNBteOtc5N6tyji/kFzP9btZosJnErV3l1wFxUIar01axPaGlEJJum859wrclZnK6i671b3/mJFS+PgBMFFml7JfLdp5kiBSOUdABXjTxqCfbvrdcP3RddpWXZ83bN39FZXLzrIIrwStJKEE3I0KcZFjUAKg4UqprWrp4Pd+OGFZ7Yqn/AKamRXt9Zbvfb45vlo0HGGM45tWkWGStEy7ki12RiIeVMjPSygNCCgn6LJNBoHdNEnSi1ls7WIx/UxszMzciyVqxqehAO5291Bpo7jx/dPcOTivf1Be20cVvDCIY4booI4EWNAvNWZaoo5Gpq5Z+rHXIzbgSpmnHHXeM1b5C6ErnOuraMsmqvWM8NI5+x2GQnZTQ4fPTtq+jHRsFJr2V2ePQcoPAizqiZIxg7FDGHFeTZyWSTP5MnLwX4edSwXagBqaVrTw1uyvqOMt3TY923WMthlLEQDaSbjMbZUWBpquWZ1Ea8ypXzKb066mPUM+GIzNjml5mg1JilXVanMP7PAQbYtogFGZ4szGfhI5qlBOyOoo3oOSlQIi4ATCKYAYS9OMcPGEQynmKUNQNx03HTp11Br7J+flmy2Pj+jkMvmKI3c+W9eVUdiXFG3Xcldt9q6r7T+P3C7lxEu/B3HNsnaxhbXTru1t7CgPKXarJU3kne2OsjlJZ6XZWAK6alykg2IRJdE0kSPOkmsbyH1DNH6ptZMe2MtpStrzavGhIq3PjU1pQ099NWWfUvuKw72t/UHO4+ObuJrSIxmYSxpIFhNt9RwUpz81QxJB4c+RUU2Dm7bnVipebMLHtvOa3U3MqNZc/lrBY5Wj5FXY6UkGFvgW9OaXqZY1JDxrshdVY77ikh7Bs7S8kXJis1FyiouYXjh53N0ywqykkqg8RTkadOVK9K9DtXTRgMpa3+Va1wHb0E+WuIplRFluXZVMTmUwqZD8axc+BPNlNGQFwp0muH7vi1xLy0mOwfN7MNNqrWeslhr6tv0vE2s5FvbnZ5252dIXtUdwqEm2kLFYV1kSqoebcggmUwkAADXjzY4+D6dblHjBJFWSoqSx6U8T+DSvvdO8O9Mwc5cdv3dpeNHGjiKC6KMIo0ij2kDlSqIAaH4juRXSDzaAwDKrnyXvEJ8i2eObPygmmVluh5e2cd1WlbtUVX4imxMrUI9A7UGqbGow6TP2r4XySpylXU8lAN56oUtIJJ5UvE5zmrVMexAABH4BShr7dOWVue5MxYYnH3Ha90LTERmOLjHe1eNnaVlkY1rWVi3JOBA+EUFKcDNeFGc6XxJqHFrGOcGi2LFcS0EsaeyZ2jjc+7mn9bcR93ZZ3cp89JnafcoCBm5xF66ZlaGRcqem1e+qVFREcYcbDNj1sba5draJ+q8DWlG4k8SCATUim/Q9KaU5Xv7KYnvWfu/PdvWsWfyFty4Tm6QIHBiM8SeaksTuiFFblVRV4+JYNriXnJaZINZmk6X80GohBrLLQd4qMnpnD6nO5GNI4BtYKpKv4XNK9ZoQkk1Ksyde3cNnSZFDAUxDB36xlgjIMU2Rfj0YFohUeINFBFehpQ634/NX8TJf4nsOz+oADxSLBk5QrUqkiq87xvxNGXkrKSBUEalRvmSZVz5zKNzOi8lI5hQYGy0u2yX7D5XMro7Xmc9tEJb6UVeVdIWptFx0XPQLdQ6CaRBclKBDHAncplt3bwZWAQRTARBlJ4FTupBG+9BUfh1D+281mPTfLPlsjimbJSQyxr9Ws8QCzRvFLRQYyzMjsASTx6gV1IfUconNUw6143K6PLw76802SpFn0CFr9dLNuImfj14exLx0PINH9fjZCSinaqaZ/QVI2OfzIQRKAdLJ7dp7VrZnILKVLACtDsdum41GMRmbfD9ww52G1SSO3nWWOF3fgGRgyBmUh2VWAJFQWAoTpt6hFUbhlxsqub6DyJg67Vc7qEbntI1HXHtApq0XC16vM4GqtX51hr1an5WIaMUzCYUk1Hhg/GURERHTGsWOs1hlmAjRQqs/EbAUHsBI/Z06302Q777qmyuNxckt5dTtNLb2wmlDM7l5CKc5EViT4kL4HVf8AjGTcXrfjV/4jZH8jsReG+q6VYNTk2sLO4NJ6gpM3G6udEuDWux7aITK4gZ63KAuIFjHBm6HmgmoBDh4tNtb2Mlu+Pt7wMJHLmhQtUtyNNuhPuNOmrKz2a7vss7bd7ZvtZ7drO0S3Usl4tvwiiEERdi2zpHt+kXkaMRUb2IXDidnOkbBxz3vRRVs+q8bGVyb1awlYx0W1nHF1iGca9dT0W2ROioWJdsiv45Ehips34+sQPIAEHeSwhmuIbub4p4a0PSvIU3Hu6j2HVYWPeeUxWDynbeLpDhsq0RkSrMUETFgEYmvxA8HJ3ZPhO2o91mjZHCcuNj2au82qmtsWxQcBjM1mJpnF36UGrQ3dlRocFEVlE6dt/W6sy9kdgsk5XWVfKCKSqIdigRIkVumQkuEuV+pkAQrVNuNeIA61BJ+3Umu8jm7jsqxwN1gJhgrGR7pLjjdDmJhGZnaQ/d+XIsa0KgBBurda/Om/GRl0LiDvCbjo+jX6Fj9elt8zW+KfqvT9Wx3Yp22zN5k71nlzp8FFAwkf1mnV1UEnDVw3KgodsqRdscyXRFhYEtjayO7qJDIrbBkcksWUgDep/a3Gvb/1ay9x3AvcVja2ttO1itnPD95Lb3VqkawrDPFK7cl8tACQymoDqVccte7R4ijT8XM4NyY560qUq4M0YzSc/PK5Ljeg3atvG7d0rWtLmIudby0fX7RFLELIpwjCunkGS5kwUI3WOmf2ZYmU2t7dKUpRlqiMw9jGtaEdeIWo9x1rxc2Qtpo+4+0+27hLzkWgm43N1DE4JAkgVkKs8bD4DK84R1BoWUEPB+03gb/nJ4nf1Yfsz/pxkn9Tv+Q36V/q8/8AMP0f/gdKPOxf58H6Pj8y/J+b1+X3dNMn6p9Rv+qZr+N+f+iuf41/bfl/Tfu/n9+sNPykaSytHyTcnJefeAk3iJYlPhjOq0ytzNsWPZRvgm7hJN00QUbg2dOAA4CZRI5imIUTAAhRlpFPfW11fQgs9zlruRvjMbcVmkiQB1BOyxoKdCBQmmu1/ThDj+ycbZw9RbozUYqSWFSaj3mv9XT1fC5V2lw5xS91YliV0MjyC32GvuIeMew0YSeexhIeFfsomQWXcsFglXihzkEQD1RMYhSlEA6SXccsd1joDzE5nmn+NgzVggkaOrAANSUwkH3Cu41l6vZRouwGsWLUu7qGN6kE8C4LgkdRwFPs662nWyCbQjhlCt3ip2kTER0bGoO3KQmaso9qmikY5/HyBon6RRKkH4jHD6iYRAvUy7gsUsrlbVZGMUcKqgZh8KqNqn80UFF6kjcmoGuLMXdvcxtcMgEjyMzFQd2Y1P8AXH2+APh10z87NQcSqq0f2uEj3BG/3N6rLTDFi5SZkXSZlfKlfrgRJMVnZSesIeizBQvmb1VEwNDJ1LP5EUnKUsOR6tyPyjxHJhUjwjX4j8RWsmtYZ5VEqQSMleKhVJFepGw8KdOrkGnwhqINXCUXSys9Tbe2p17b2F2yr9tcqkeVNmyUrEDYiVVZAyaiJYV6u6cOSmEHCbhM67ZQhkVkhJ5YdkIkbXeMuEtM8Ll1WY7wgeTHJ5LAinAks1SGDDmjAq6kKZu6XqLXIwNc4owAvENpSfMkTzQevMAKtPhKkK6kMpBYW9ZTcaVqtLr76RhpywP4Q8KmNeZIVOqVgyLOYss+SoNnKbsCJxsPKkcnVWIoq6fPBOZPwIRIIj3J2jkrXO2mLuZYpbl0CHylEMMYUPNKsIIagVHDFmBZpHJ40AXUnw/cNheYW5vYEkitkfn94TLLJUpHGZSKVLMpUAEBUQANUltTJrMbGNfaqrIwMIlCQUHVkK5GCKzOGQdKoPo1OfUdO1H83aJZwsmKR1k2p35/FQUR7k72Ta2wdI2MCQWkMCRpGisUVAQQXJNZZCaUJC8yOTL01AbuWUlgrSSySyvIZG2ZyAQ3CgokaitaFuAqoYb6eCqzSsY/9FFwdFqsYxhamMVVZ04EDJGeKnV/kkgJ9O5gESgBfAhTdvrI8LkGs7jhG5WFj8pNSzdORJ2FPbWm3FQaaj+StRPDyZQZAPm6ADrxAG5+zrvUkV1nK/eLcyYvMjzvTWaKZ3tA2h2yQdEAQOpBaZWYmxKNwVA4KFQNbxdrh2H6CoP1AemPK+XZ94xmM1huoriOvt+GG6T7aO90R++Or19Dbp5zc42Svx2yNT2NE7xH/mxEPwaypWOfrjEtTeVUzBCUrstH2Z66jq2tEqPZ5RdCTe95N44PIGjq8syQas0lAUMsPrOTqAZQEy77W2u50uIb7kYJ42iAaQMAlCo+EDjycMWcilPhQCgqblubBwTyFN9t/wAX4+v7Gv1EMEsZ7fiGRWhQRMpO5vTJJUw9xE6rmvsDqnERABETqCI/9/qe9jXL3nZuLnk3lNjCG97KgUn8JB1wf3VbCz7lv7ZflS7lA+zmSP2Dp2DkIqQ6ahCqJqFMRRM5QOQ5DgJTkOQwCUxTFHsID9BDqVaYQSDUbEazWxWIY1I/vDOkVqSyfOJOtSPD9pcXlck6TW5CAWta/wCqEcvYxhXkatGhNLs0QIdyCQLG8jCJhE5hGGLa2x7udGjQobatCopXYVpSlddVzdwZ6L+jJa3cV7dJdrnDEHWV1cRjzWCcwwbgCaha06bbDV7f+ivxh/8Axxwb/wC0Gff/AE91KfobL+0xf2C/62udv5493f8AmuS/+pm/9/VE+cYzkUd+8N6hX43L8+jK/W+IcTZ4GvxtNrzCCibG5aUCPXnmEO1jko5rLqMpBdMXCaZVRKqb8X1HqLQ21uO75FCIEFuCBQUB+Hent9+uicrns3L/AEYrO5lvLl7mXNtG7tK5dkBmYIzFuRWoB4k02G22tKIAAAAAHYA+gAH5AD+8HUz1ynqPPK/aVePnHnUtXYMwlbNX66MfQYHx9Q9m021PWlSzKrpJAPkqexXycj2fYvcQKsI9vp0kv7n6S0ecbuB8I9rHZR+FiBqTdm4Edzdz2eGkbhaSy8pn/tcEYMk8n9ZCjt+DVI/xNQln4Q85eXPx26NalrQra63SOTWfWh8X2v62zcpBxLfT3zJuUARO5kH8wQp/EO4hBqmH6gbqM4BXxmUuMPM3LkFlUnxJA5fjr+wddAetFxaeoHp5hPVDFwiEQyy2E0Y38tFdjbqT7FVTT+6qPZq7fkpxvp3KWnVbNtIcLOc3jdJp9+u1MBsi4jdLjqQu6mYijWMVVCiSsurYlHPnqZSn92kw9qYPTXOISa8s476NYZv0IcMw8G47hT7q0J9tKeOqA7U7qvuz76bK4oAZV7SWGKWpDQNKArSpT+EEfNEP5JfmN1GoPfKZhWI1L43+Wa9VxzKqytD4/KKxC1fzyowysUqg9jQQVjVI6HbGYqodvwGSEgk/udumvO2ttHhrgxxotIzSigU+yg1YPo/3F3Be+qeFW8vryVXvl5B5pGDVDV5cmNa+NeulH8buEYfavj04jqWfGcosSkzgVCWmDzud1CWPLLOoVEzpaTM/h3Av1nRzCZUyvmZQwiJhERHrPC2ttJh7fnHG1YVrVQa7eO2kvqp3H3DZ+p2bFpf3sQjyUwXhPKvEBzQLRhQDwpSmpY8WuMNE4mUK0ZpmqTNhS5rV9J0yDgI6JShoypNdDsS9gLUYtog6dJmiq4C3tWpg9MAbpkKCZAKAdL7GyisImhhoIzIzAAUA5GtB7h0GoZ3h3bke9MjDlsqWa/jsoIHdmLNIYUCeYxIHxPTk3X4iTU11SH8gGQ5TFfMj8W7iMzaiMD317oC93I0qUC3b253FrOnbB9ZGyTAiE3INnMkscq7kqiwGN38voHaM5a3gXuOx4og58uWw3p7fb18ddAemubzM3oX3gkt3cMLZYRFWRyYw1ARGa1RSFAotB7tLv5v8UoWB4FA83+P8fEYLyVxfTKGjB6LmjFjS5S2Qdmlhh5Gp25CERYtLhFgdwm7BB+m5L6LdVEQ9BZYhtvc1tFaWgydoBFexOtGX4SQTQg06jx3/AG9N39H7P5LuTuWT0+7lZ8l2pf2kxeCcmVY3jXkskRckxNsVqhXdlb5lUi4KK39tEcQojlDoMeMa3ZcdYvc7jEMwFE7US5u3vU3EMiuBMYipVBUbolP3Hy8QH69SFbsLjxfSig8kOR/W8iNUfN208/ez9oYxubtlGtImO9fvzCjGnh0Jpqlz4kM0kee0/oPyZ8wUGmnXmU0GwUfjrRbIiExn+HVKtCgMo5otYkgcxDKUGTfDHIPvSF4H29ZydQzh2ooEc7fhbKs+byPxylysandUA/NB2rXavXavjq+vWrLRenFtbek3Y5a0x6WyS3syHjNdySV4iaRaMV4jmUrx+NUA4oBq4PlzwzxXmNlE3m+lViLTlxYrrUDRY5g3a3nL7aikY0FbabYW5UJWKexT8qah0kliJOkimRVAxDCHUhyGOtsjAYZlHKnwsPmU+BU9RT9nVHdld95/sbMx5XEzP5PIedAxJhuIyfjjlQ1VgwqKkEqfiWhGq6PhI5h61uFB2vjXyImnFn23iLdiUSQuMiudxM26pHkbDX49eccq91pKcrs9UX7JZ6oIqu2otVFROuKyh2btnI3F1FLZXh5XVu3EnxIqRv7wQRXxFK76tH1/7Hwvb+SsO6+2IxD2/m7fzliUUWOTijsEHRUdJEYKNlbmFovEBAfMhwrbckNY4XQ+NpVXMORFoue1uavqrOKQh5l1L57k0prFbjZmxRCSEsT1bTUEAavzmXPFrLnXIQ3dQh9fcWMF7PbLbcY7ws9GpQ1VCwBI36jr4ddOfoX383auGz0+dM152vDBaiS3LFkCzXK27sqMSv6OU8kFBIAFJGxEqvjH+QSQ5RV6y4Pv8UOc81+Px1KvtWeSyCUU8sf2VZOLPolfjwN6R2cg4FMJJBsJ0WbtYh0hFm6ZnOuwmWN8jWt2OGTh2dTtWm3Ifb406H3Eah3q36aRdoXUXcXbT/Vdg5P7y1nU8gnMcvIdvaorwLULKCD8aOB4flVwzMdLjeHEnaKHUZmWLz+4sRD6Wkq7EO5KQrU9aHsLOVx++cNDunsFLtFkyuWihjILAkTzKPgXt5nbWGZbYuqlvq4hUgdCaEfYfZrP0d7iy+JlzsVpczxw/wA2sgwVXYKsiRhkcAGgdSDxYDkKmh31Zr+zHNf83tH/AEd9n/onAfoj/kr9H/o7/Efmv8Hp68iH8xelOg6ezVTfrfK/9auPm5fpH+b875vm9/XX5y/ydRTSt/I/ygY21J+LBTRnUgsSP8E3R0X0KxOzOl6hyAZIVih5djFEQAf+51SODiuUw8sEHEXcV/eIeXSq3c1fw0NR9uu5ezcgG7bsGhPW0iI/sF1Lz4FLayiOU+qQBjCC9owq0LxZFBIZVU9RfoWI7bsAAB1lG6IAPiAdx/J9Pp0mzQa3ymPuT0pdRn2cjbNKPxmAgfbpL6r8r3tONgdoryEn3B28uv4Oetpeux8iRYkvHSEKVKQTUVFuJz+5BmmRNQkkDgVkPFEoCAimQDeoqoAF79x7P3fVpdpIL21ltwsgJ478uIofM5VGw2+EV5MRStdcpdsT27KbadJSyEb7U5Gvw0od/eegG+oQaTx7itak281YZV61VJSZ2kMECNlHqrH71c6PeC3JB+R4zeks0HYKIyXYkMczIVjfy6K5D+n1AbFLmNOb1LM21WYn3sfaWJqR0NQKbgiysf3I+IiNvaopXz0lY7KDxili8oihHlskrhj8wA+FlIrpz6PlzBOZh88oMkLSbz/OYCOp6Fhln60bVYCuOIqPRAU26bj7rY5tok0I5dKIg6COQBEFSILAQzziLN8pmnx9nIozENuJI+bMEiXzQWPFahpJCVBYrzEShAwRqGO5fLSLavlsknK0urtzKUVQ0rurHqacY0PIqoPHzDyoWWo6WtRYxF542WJtF+tR3cZZIFKyv1zKIpTdmh12ca2mlfHxamm4NUQaKHVADrIlQL2Hx7qO7oDZ5DCZCKOuIaGWMSsdhJNGVUSH8nnGfgJO7KEHhpP29MLjH5ezd6ZNZI38tRuUjcMxQePBx8QA2BLHx0ysRxykYt+Uyez6eqg05BMd4jmSKcc/jk3iVpl7JOw8sj7t08kl7Ixmhi3TwFkEWzFEoEZ+sdY5tseV4/cMkhAfkCtHA9pIBJ3B3NaqNhuTqRXHcEUsdforMMcabRieStQxqiMpoFUIV8xVoxZySX4hRqw6CaM59UxWvoi5ECmMdVucEypl7eCpim8vJIgB2In6n4xABMXwAA6mOMgt8m1IePm0rUqaU8CQfD2LXfxHEU1Vd5JLZL95Xy/YCP8AVX2mm3ga76z6/vDNjjoXjYzp5nHrvbRulTZMzKq+a7k1MosXMSjsfIxjD6YzIJmAB8CmDt2+n0iPcSCPu20to2LCJp3Yk1J4W0EdT7y1xT2fDTw10J/R5s5L3LTXZFI47AkgDYeZO4Uf83X276x1yLeHdx8O1i278swqVVvKnXUTO1cuHCqabL2JCHMcA/EID9CfQQDsYQEwuEM08bySTsv043WnUACp5f6j+Aba6TvLBwzFwOHhTr+HX6jnGCJcwXHLDYh4XxdR+VUVuuUQ8RKctdYCICXuPYQ79TL0+jaPsjFh9ibKJvwOvIfsEa+cXecqTd2ZKSP5DeS/sOR+1p9epjqM6z+V7/tGd7/2G4//AI9Vuomn+eL/AOK/tjXStz//AC5b/wD7Cf6kmtAfUs1zVrPxRP8AtGW1/wCxNBf77NOonF/nhL/iw/3uul8j/wDy5j/8vv8A/H1oH6lmuaNVN8353YNZ5P8AGfjpx/queX2dxxf/AEy9ZgNOuE5SaWDCsO39EwyMlp+s1m4ywSLnRZJ7Ps2fsDkVVrBFDmKQvfphybXE97DaWio7R/fMGJVdvhQEgE15EsBT8nVz+n9tg8N2jlu6O5Zrq2t74fqu2e3iSWWsgWa7ZUkkiXiIFSFm51AuCBudVm/IRNctuO3LHhH8jG85nief1vMdAjsNv0rien3O/u5ehX1WZVkG1rQtmcUIjBiwrj2e9mqj7rydLkKp4/yXdky7X9nf2uYukjREcIxRi1VavWqrSg5U676tn0yt+yu6OzO4PS3ty7yFzd3ds13Ct1bxQhZoQnExmOeapZxDyB40UEiu+tSLdwg6QRdNVknDZyim4buETlVRXQWIVRJZJQgiRRJVMwGKYBEBAe4dTkEEVHTXILKyMUcEODQg9QR1B1Xh8tn9m1zE/wChyZ/49G9M/cH8i3P9yOrO9Ff9KuC/x9P6jaUnxff2eHDb/Z+zv/mRDrPB/wAj239xX+ppL6u/6T87/lOf/dnU8OnXVc6z6fIh/bFfEV/6TqH+9S6iOY/zjx/9drpf0w/0G97fZb/t6m9vHAKw8x71UnPLnZ0rfg2eXD9cqrxnzCmL0ClWSZYncIwknr1tlbXbrVfFmcY5UQM1Z/ZWXZZXxT7KG7ul1iXyMqnIScrVGqI1HEE+Bckktt4Cg66r/tz1JtuxcdOnZNgYO47qDypL+4lE0qKaF1to1jjjhBYA8m819hU7DUtuSGUR2w8c9hw4j6PrTfT8tt2Xw7s4pMmEU/tlde1yABJJMClBFs/dogRBMvc5S+BA7iAdOF5ALizktqhQ8ZUe6ooNQrtbMy4Puix7hKtK1neRXDDqWEbh339pANSenU6qp+AyWkqvxR0bjLfI5Wr7Pxk3vQqfpNIkCijLQo2h4S1QkmoiYAFaJmFXb0jN0Tui6TaGUTMYglEWHtRmjsHsZRxuYJWDL4iu4P2Heh8aauT+khDFed5WvduNYTYHL42GWCVd1fyx5brXwZQELKd1LUO+ruJ2ciKzCTFksEi0h4GvxUhOTcu/WK3YxcREtFn8lIvXBxAiDRiybnVUOP0KQoiP5OpMzKil3ICAVJ9gHU65/t7ee7uEtbZGe5ldURQKlmYgKoHiSSAB7dZ6fgjyqwyc/wAwObtkZL16B5d63YpDGYuSAWT+xUGJvF2tMlcGrFcqay8S9k7ck0bKlAQN7FU4fyZ0zGiXa0Ds9xk3FFuJCUB8VBJr9m9Pwa6b/pFZm1htsH6f2jCW4wlki3TLuEmaKKNYiRsGCxFmH7sDqCBZJyhOQvNH40CmMAGPpfJUCgPfuYQ4xXvv2/8AD083v8pWX7+T+9tqqu0QT2F3ZTp9JY/9vh1Gj5N+A1+0GerHOPhg8PR+cGEJpSsapDkRQT2yqRCChXFGsLY4ps5ecLFmVasgdd0pFmoeMcj6R26jVDm8TLM65TGnjk4t9vywPyT7TTYV6j4T4UlnpL6kY3GW03p734v1Hp9kSVblU/SyMdpkPVU5UZ+O6MBKu4YOxCHyB0PnxgnEqfZsQpO0598hPDuA3LInorpStItJNFXZqP2bZ8VORWqU09ZreyWWKCyCqajRx2coKAKYZaLK2lu4HG5S7hDp4qeX46Hw/EdxqQv6aZH037jzdtI31GBue2Mm9pcinGWPyAaEj4fMQEcwDQgh1+BhrQr1LdczawpfvCWMEynnhWdhdwZX9S2ajt3P8u0O7YrWquouo1QHLRJdn9x9Jw7ScGbCsT3CaAkEfERAafe0ktM7mMNGxjaWWO9iNaExzqEm4tQ8T50MlWoePmKepGurPTLNC77Vtoyfvbdmhb3cTyX8aMB+A+zVafFzdJri1yhwTkJJJnQio+ynhLOwcQ0DWSvKgiozh7M1JVoNQTRsU3ipZIRFymmsqogoAgPYemi/t2usfLHjQJL+zkjuYhzeQNIpLhDI/wA3mhXjYKSoWT36szIW8Wcw1zh5jRZ4itfFWI+Ft/FWoR9mv0Ss+kK5oebtAh3cBIqMoqD+02CSaNXyUrTHbcXVKnyrHE3n7qGOCah/qUkk2dJCHdM3UwxTY7uPtxWtvpzMscYWSVFasO5hc16MFqrV+WZJUIqp1x1k0vMPmT54mVGd+SIxXjKDSVNvDluPbE0beI0ydxmApCT8VgjZJ+0U9qxQZrmRbvnxwEGxCgDgqpG/byWVUAvikgBzdvqQOqvzV4MAJBN5Us0ZovAkBm/JoOVadWrSgWp8RqY4y2OWKeX5iROKksKlV8fCleigV3NB7dR0p1ytNHsbzVj+3dVVOq6RGvZdV2m3kJezOUIxU0y2bKfjXgo57H+gkVETn7ICBS+mCZhi3aOQyeIyE3dk9GtHtblSxYBi5CkOAdyistABU0XYUodSnN2Fhk7JO30qLwXEDBQKqqAsOBI6OwaprQb7mtRpztHVdXei1+uR7KYnUKctQ6wo1Zmfu0ow8RnL2TlfWSje5ImySK8tHOY566J4rHRBJBUihDAMx7u+qzPbkVjZCWRrRrWMBeRCmO2LuGCfJI5eJo3cUanFWBB1HsD5WMzEl5cGOP6kTyVbiCwecKtC3zRqFkV0U1AJZlII052CzyN9aHiJYiT64wZGjWWfj6KKkpBr+QxVoapemZYycoRMxXoB9EnxFSiAFMTyX9g3kHckPlTqGzEVElOwPD8mQClaNQ8/Y/IGld2vu61kw0nmwErjZKsg3ID/AJUZPT4duHtQqd96S9fKxNHgXksuLozOMbeYNiCLtw6drGIg2Yx6avksq/lHqqaCCRTB6iqhCFD6gHV1OtphLFrg8vKjX5a8iWOwVa7lnYhVUHdiABqtkE+TulhHHzHPXoABuWamwVQCzGmwBJ1iJ+cDf22t8lqBg0NMwR/2MpSb25yzl2Y1eDV70/Gdn45V43SdAowgymTjiG8DAZAqXfsHcQoZ7uS9yl3lnq8USm3BSh5uJHkunQ1FVE7+ShB3S3BHUa+g3oL2ucN2hPnLmOQG/K+WtPjFvEoSI0NKM4BkI/OZvHVdGCY5L7zyvwjF2EJU/ucvo8YpNDTTmet28THTDd7MJy7xygMs6epKRixllHy7g4GclKT0kvEnSa5ml/Us0dm07XN2EtoRJsTJcERIVAPEKA4PwhRRCTUgnU37lu7fBdtXucnaX6aK3Zh5gAqeO1APhoagAKB03qd9fpVxUa2h4uNiGZfBpFMGca1J2APFsxbptkC9g+geKSQB10dY2kWPsobCDaCCJI1/eooUfsDXy5uJ3ubiS5l/SSOzH7WJJ/ZOvWqcyaSihEjrHImc5UUxTBRUxSiYqSYqnTSA6gh2DyMUvcfqIB9elWtQAJAJoPb/ALWs+UXlHOln8rlg56rcNLL+yKXx0uMJ09LaOPxtLJGt4+KURspo42kp1oyy03GD3Z/c+5GygD6onKJOoisGUGeOVNs305j4U5x8qbb/ADU6jpXXTE2a9O5PRqL04XOxfrtL76rzTa3nkciWrHy8jzKBG+by92HShrq//wB86+z/AHL7Q/B79t999h9WN+5g69r6/wBo9YH4xHv/AFf5Hy917b1Pr6vh+PqW1PGtDWnTb8Xs/Zprmvy08/yua+Xzpz+LjStOVKcqU3+XlTwrtqgKq5PzoiPlYvHPSQ4ZWIuTXHH22OJVBttfH9xpUcwZMKp7eyuI82jIVpZdaVrh/UZEkxFNuuAgqc5BIaJx2+UXPNlTbH6do+FOcfLw3+anUdK66UvM16eT+jdv6cxZ6L9dQXxuvMNreCBiTJWMHyDIAFcUYx7sPlANdXxXGwzdcqclYIGjWG+zbNs2WZ0euv6pHT8suu4bonaNZC3WKuVVuo0IsZVUziQST9NI3gJziQhpTI7JGXRS7D8kUqfxkD9nXOdjbW91epbXNxFbW7EgyuJGRQATUiNHkNaUHFCakVoKkVv8GqfyXjOQXLnYeTPHybzq08h7vASNRsTbRMovVZqOOZhWGVazPMHhqxbXNlQsaS8jKyLw6EceNWdu1T+sUwlAzPi470XdxcXsJR5WFDyVgEUUVdjWvUnam/XVp+oV92nL21hMH2nk47qzxlu6yIYLiKSS6uJDJPcDzIxGY6LGiguHCqo4neix+VHE7ryV4d6RgWfY/Navb9FatAq7iPsef1iLo1qrUpG2KvWWwyV6tNdULGGesfbqFjknzo6KihBTKU3l1szttLe457SGMySONqFQFIIIJ5EbfZU6Q+j3cFh2p3zadyZO+js7K1Y+YGSaRpY5FZHRFhjf4qHkOZRQQDU0prv/AB6vuVdfwfOMc5YYjKUO/ZXQYmpraM1v2a3WoX5pWQbQUC4RLV7XI2iNsriASRUeldsCtTLoqnK5MKhE+ssQb9LVLe/iKTRoBy5Kwamw6Gtadaj8Ok3qbH2dc9x3Wc7MyCXONvLlpBAYZ4pYTJV3B8yNY2jDkhOL8qFQU2J0lfk6rXIPZeMuucbcCwOe0mf2CjIwBb0ve8tptGq5Xs4gMojJ/rXco21vpRvFx5jpptYxRsczhMBXAQUAmvNpd3NjJZWkRd5Epy5KFG+9akGtPdT36Wekl32zgu7bLuruTJR2ttY3BfyRDcSyyUQ8SvlxNGFLNQlpAw4n4ele/wDG3B7xl3GTIuP284ZO5fZ8YzeCpytp/XbM7lTbgaFUUjmqkCtTrfL2Fo6PHJpLLJv49qmmIiUiqggHfPDJdQWMdpdxFJI0ArVSDT2UJP4wNJvVW47cy/dt93L25kY7y0v7t5fL8qeKWLn8R5iWJUI5VAKOxPUgasI6d9VnrP8A8zMY5vbF8hHEjk1mfEuVkcy4lS0+3eJz2x4hBWPSGk1MLN5SUq8Ya9PE4tmaGSIsxLJqtXCqh/FdJv2HqJ5K2ydxl7e+gtyYLcnq6AtU7kDl7Olf2NdKdh570/wfplm+08tmkTLZpEI4Wt26QFFqqyN5I5HkSH8sMoG6ltXtU6cl7JWIecnqfOUGYkWorP6fZHlbkJuBXBZVIWcg9qM5ZK25VEqYKAZo+cJiQ4dzAbyKEpjZnQM6lGPgaVH4iR+I652vreC1u3t7aeO5gU0EqB1Rx7VEqRuB4fEimo9m+mC5qZFb9z4ubHnOcyK0NqD6sEsWTzLZ4hHOojWKHKR97zOQayTkxG8cs3u9bYj66hgTTARE/wCDy6SZK3kurGSGE0nK1U+xlPJd/wB8BqSdhZux7e7vscplFEmIWbhcqQWDW8ytDOpUbsDE77Dc+G9NUpN2vzNl13OeRbvgDh0TtkBGwVN1K60DkDSK4vuuXMzkPK0jRKg7uMlXXjsigC7g5P1hdV+QAAbmFko4ZrRofzk+oS8NpELkABisijmvirCpHvU9VPTao1fjv6EHCXXa6dy5B8BI7y28U1lK4tLg/LLBKIlcD8mWOnGZPmHmBXWX3yPsOeezLUDIsP4kRGp8f5SFj7Pu0Rcd0pmao6LKLeazHGZpeNspLCSjQjtuRxYCtDFRsAimyKsLH3ZXTjmRlbgpb2tuJLQirguq8v3B3rxH5VPm6VpWsI9LJPTnBLc5vuHNPZ9ypIY7RorSWcwKNjdKGTh5rglYeW8O8hXzOBTr8Hc550Wvkda9w5p5Nm+EVbNcWicV4145ldkr9gpVcjLJPMpnQZxinBTk17OSOzpEEw81QapgzIRFsiRMigmyxcOUkvGuslGkSJGEjRSCoBNWOxO+yjw22A1o9Qcp6d2fa0Pb/YV7d5G8u79rq+uriN0ldkQpCh5olVrLM9ByPIlnYkinR5cxXLm3cuOIejZDxZslvzji7f8ATp65Tj3VMVrDnQIvRM3Xz8n6gQ0vfSSIGiW8u6XN93JFmWUTKmUpSm9QPcguQkyFvNbwM0MDsWPJByDLx+EFq7V8aa1dkzdlWXZWbxebzEUGVy9tbpEgt7qQQtBOJvvmWHj8RVR90ZKAk+FNWlVWYkp+uw8zMVeYpUpJMUnT6qWB1AvZqBcqAPqR0k7q8zYa84coCH1O0euUR7/hOPT4jM6BmUqxHQ0qPtoSPxE6qC8gitrp4IJkuIUYgSIHCuPzlEio4B9jIp92qT+YPxZknOb/ABn5zcdohBhPRXIbI53kxQo9w1imFtr8XcYlw51qNbqrtWatlgE0gVmW/wBTSKCYO0yi8RU91GshgueTgylmKOJkMi9KgEfH9o8fb169b97I9YDb+n2W9PO6HLWz4u5SwmYFjE7RMBbMaEiN+kTfwZPAny2HC9DqUa551UR80HCJfmbxGnEakySW1nJF1dAz4/iBVnqjBub71BeqVMyhSSkcUxQ+vYogI/l7dQLva1ksxB3ZbIzyWAcTqoq0lnJTzqAfM0JVJ1HiI3UbvqyPTbPri8s2MuGC2l5xUEmgWVa+WSfANUoT+6BOw1gHjnqk+zY0mcTVRsiLhWjMagyjAi5BtLN5R6/eWa+WSXSerFTYTkq6XcNWoAZZRFX1xbpkKZRhniSBmydoQbIqJjKW5KUKgLHBGlB8SKoVm2AK8eRJA6Wsb4ghW2cGlPYR1rrRF8OnylJZqascWN6szWGCHVUYYXp9hM/Qr8nBSboRDO7a5dNyuy1WWWRKtEPxTFRmt4qEKcfXbumMzXHal6cvZD/uSR2aVfm+lkchpfMVORNtK3xTcAzWs9bhVaN5UMS777Nj7gifJ2ClrsqPMjWnJ+IoskdaDzkG1CQsqfdsVIRl1jzFdzDkFCoxU8is2mmnhMFYkkCtJyOBcvpIyEY+jHPpSsE4TECoP2CyjVwTsAK9/MgTS/xPbHqBYrDd1FyKSABhzAIoGVlJWSIinGSNijDo1ajXP1rfZztC6ae1IMDfASVJQ03KsrCqSD8pHAZT1XodMPd8Zizu6zHSUdNRH2BCWiYQYSXfR7BrWXsaWKn2qqjJUnrxL+vJGSWA5QUMn5lKIB5D1XWW7Z+kuoILmKaMxh0Tg7KghKcJalSCUaIHlWhIqB46l+N7gd4ZpoXjkEhVn5qGYyBuUZAYbOJKEU2BoT4a8EJlkQ1t7+01qdssfISS8OEoixs0pFt5BCFZRseizeNWCjdJy0Mzi2iaqC/rpqLFESgU5jeflliozk5b7HzTLLKUDBZXQEIqKFYKQGXiiKVbkC3ShJrndZeU49LK8iieKMPxLRqxUuWYkFq0PJnIZaEL1qAKSGrWaULKp2T1KRlnce9mmJo5Ng+VQ9lHry7pB/JsoNgxalfSMhOSLRI5WxfcGFUog3TL5iUbFw/auB7Wvpe6JZHjurmMKVYjiCxDMI1UVZ5GAPEciSPgUVI1Dchnctn7SPBRorwwvy5KDVgoKqXZjRVRSRyPEUPxk0rqpj5R/lErfGasO65WnbSQ3aUZuUs6z0jhFy5oiztBVoOk6OVqqqmwnGSKxgiovyFRkcwqqj7wSEZxHufue7zt42JxTNEYiQ7j/o1RRmYiqm9ZSVhiBP0gYzTHzvLjW6fR70fuO5rlb6/Ur28rAyykECehr5EFaExEj72WlJKBV+7qZMbyz1s0eTUzq8a6t0loYyczKXIDoSZSWRRZws/h3TpuoLpF+2khILwzN0wetVRBMxF2nYFIukbGOO3xDCGK24qse4+CgAYA9QRXjzV1Yb1V9x3GEeRUixTiGO3oqx7r8GwDAHahFePJWVhuCr9NM/7vdwvkRNaOa+iwyrZSabjU8daSAuF1EYVFMqD+bbLPxWdqtBbppt2xznETpJpnAwiA9SzszEjNdw/rFhXE4lmVDQAS3rqQ7UAoRbxswNBTzpWp8UZ1yh/Sa79iihh7BxjgvXzLkig8aqhpQAk/Ew+0eOtVHV3a4y0lb0+dxdJuMnHrmbP46q2F8yckKQx27tpEu3DZcpVCnTMZJZMpgAxRARD6gIdN2Ymlt8RdXEB4zJbSsp9jKjEHfbYiul2MijnyVvDKOUTzxqw9oLgEfhGqNM+5G8k7rAaRMuN1scYfO6Ea8C3SrFRfBMppy0XCmjxWOxZDHqGdS6R/UAiwemU/4e4FAeQsJ3137lrK/unzE8ZsbL6igihbn8aR8a8V4mrg1o21dq0r0zlu0OzsbdWdumLhcXd15NTJKvD4WflTk3LZCKVG9N+ulDW9+3SdttSrj7ktYq5G2WjDb39mlaTU1GFcXLHSkio0fN2qR1l4tBOKMCjwolMTzA3o+JTdltj3r3heZO1sZs/PBBcWfnNK8EJWI8XYhgBUoOBBcbiteNAdJLztXtm2x9xeRYaGaaG68pY1ml5SDkq1Uk0DEsKIetKcqka+0vsnKisWGnVC1bRbYazWG9vKXLswqlNdMopJJ5Xm8fYYd+DZIlji5hvZUHLcxStyHQKIgcfIvWd13V6i4++tcZksrcxX8940Dr5MBVAGiCyI1B5qOJVdTRQVqQdxrG37f7HvbS4yFjjbeSyhtRMh82YMxpIWjda/dshjZW+YhtqbHXuU2DkkpKbxX4vkDaJGx4qlMvmkSWl1Ih7rE1mwJQFkfMzERWUjVYkVPdigBHBjtfqAgYDAG1u6O/TcZmyt81cPfYkSME8iEGdIpBHKy7EoUrz40clPfUDUMB2csGLu58TAlnkigLedL9y8iGSNTuOQf5eVVAb3U16a7rnIuyWPSq5H8gLq8dZpRz2t8lG0OlvnkzLR7yHjJ6rRbbzRTFxGycx6CbgynguZsqbwIUSd9lj3N3zf32QsYc1dvJj7PzmCW8DM7qyLJCg23V34hq0YqxoBSuF3ge0bOzsrybE2ype3PlDlPMAisHZJWO+zKnIrSq8lFSa089L2HkjcpnTopru2gCbOUItwVrHZvVJWfmff2qLqLtl9jSFEWklEyEp5KJprOCHIgp4n7eJhwxXdHfmVushbx5i9rYqhotrC8knKZIWXyxSjIz1IDMCFah6E55Ht/s7HW1lcPi7Sl4WFWuJVROMTSg896qyrsSFILCo609Ff07lNO37T6Ix32XsT3NCPFSo0qvU6amrwkwm2kTIHp0U8aRqUgrEtHCjx0iVc6pSIGTTKocQHrOy7h9RLzM5DDw5qSeWwDGkEUEklwFkVG8hGVQxQEu68i1FKqGOsbvDdj2uKsspJio4Y70gVmkmRISyFl81gWKhiAqniBVgxIGkg05CcjXeeaXfEt6s4/s+tdZrLeMPTqs3++FtTmZQj366zlkk6hToEg1TLtzt1TkE5Sd+4G7NkXe/fUuDv8yuZuP8AArmKIL5EI8zzjIFYkqDHTyyWUqSKgVrWi+TtPtCPLWWLbFQ/4XBJIW82U8PKCFlABIevMcWDAGhPSlezLb/s8fnUdoaHJO8umc1YLdU4dopnNNblcTtUgYmYAXLgFlnDWKl15ciCSooGVS8ROomUB7Aque9e6ocGmbTPXjRyzzQoDawCskMaPuakhHLhQeNR1ZR4J4O1e3Zcu+IbDWqyRxRSufqJjRJXZNhQAsgQsRyoegOvrZdt5CQFGgdFR5E2eRq9oqyD6CchTaY3XXvgTTyJl89dIACwt3VfbsFXjp2AnL7b0xKkIrJ98r/u3vayw8OcXOXD4+4tg0Z8iAE3HmMj2xG9DGFLu+44cSF+Iaws+3O07vJy4dsRAl9BOVcedMQIOAZZwdqiQsEVNjyrU/CdJOm8ieTtlrl8ukhtk9FVXO2MIvMuGtfqj+UfyVmlfs9fhIlmrFMm3uHrkiqiqyypEkEETGEDmEpDNuL759Qb+wvMrPlpo8dYpGZCIoWdnlfhHGilFFWNSWYgKqk7mgLhke0uy7O8tcbDjYnvrxnCAySqqrGvOR2IZjQCgAAJZiBsKnThxWncmpbR8jpqHIec/V7aYNlP1G0kqFWM8atnhJNFZnNQB2iZUZCKlYlVs4Kk6UTMHiomYwG8QfLbuH1Auc9jMUucl+hy0KyQzeRDUBuYKvHxFGR0KMA5HRlJBpponw3ZkGHv8i+Ii+rxspjli82WhI4kFHqaqysGWqg9QQOummuvKLkvU5NpGl128EXXiWsk5Z2Sn1OAlWJ3izr26SrNJlKJKIOWKSThJUFAExFvESFMUe8ay3qH3/jbhYBk7sOYwxWWCGN15FqAqFcEFQGBr0ahAI0/Y3srsy/hab9X23ASFQY5ZZFagFSCWXcMSpFOorU107Vg0/kpEZ0S/s+Rs4v451RNFXjJSmVWLbrtL1YpStIV+KlkkHxHtijnMUdwZEyKYLtPI5RASGL1Jb3uHv22wYzMWdmP+A29yUeCFARcSvEI0cBuUqFCxXiOSVIoQRphtMN2dcZj9VSYeIVu57cMs0rEGGNZDIyVWkbBgtani2xrUHSGm915ZwmWVLU1NnlF4+0T8lBLRhIOuEcwZ0mZX8A5kFxgjFOSzMkHSzcClACpNwHuYT9itF33j6lWnbtt3E2VkaC4meMoI4qx0XlGWPl/wqh2Wg6L1NaBztu2ew7nOXGDXHIJoIlcNzko+/GQKOf8GxUNXxbwpv257kBtETnsNoDXkleXrWyy14gK+0XzqmNCuZalIQqw++cEXcrsmE0aaICKnoHUSAg+qQvf6K7zvXuu2wkWajz128dxLcRxqbWBavAEPxGpKrJzHE8SRT4gNJrXtXt2fLSYqTDWqvDHDJIRcTGiTFxsKAFk4Go5UNdidKGw6ZyYhczR0dHkPYzIKUOi3ojWXpFXio2Q/Xack4ItVhJ1NB6lI2qIPFndqNvRL6jHuqHh4CHS2+7g7/tMAM6ucnKGzt7ij28SK3nyPH5MclGDTJwLleIrHVtqHSS0w3Zlzmjh2xEPMXU8NVmlZl8lFfzXSqlYn5BQ1dn23rpChunLIcgV18u0yho9vbmVacwhYOue/bRskjJox9oWXGC9EIx7Ow7mPTKACb10TCIgAlAWf+eHqSe2D3MMtIYVuliMflxcgrBwspPl04NIjRjx5KfdV0/mz2H/ADgHb5xqeabcyB+cnEspUtGBzryCOsh9xHv10bXt3KCq51UL+pttrk2dxjYuQj38bUqk6qKT16vJpSdTd2JBmsvH2+upsU1HDZ01RKsCpgRMb0hE2/Jd3eoWOwdrmmy1zJFdRoyssMJhDMXDwmUKSs0QUFkdF5VIUnjU6bDtvsm+y9xihjYEkt3ZWVpZRKQApWURkgNFISQrKzUoCwHLZsf9MHkr/nYmv0N7n9F1j8//AOU/QX5f4PydR/8A9UO/v/Mpf0PL5Ievt/R6e/8A0+7N/wCoRfpafNL0/s9aIxABAQEAEBAQEBDuAgP0EBAfoICHXcJAIoemuR9Y8fmu+Iq31O12TmnxFhpA7OTSfPtez+qoqJysa5et1GcpbK0iz7KnQkGS503rdMPJQgj4/j+i1SX9hF2fIbW7QP2RNJWNyKrYyFgwilHhatJvDJ8tu33b0j4MvQHZHeP64jWwvHpnI1oCTT6hQOo/4VR8w6yD4hVuQ1mvr7GF0NKBqcWgoT2bZ1LWqwTDpupbTy5xYtjsUFJIGTYXEjMgnGxjQHR2aaCgLuSor+uqXXeNcYsy30xFGIWNEB8rhueR41NFSskjcQxI4oWXiurdsL7lTifx6sW4qfKhyq4sxsRVHLiP5C4zGTDyNqcbZXL4ZlErBwVod7ntmbKkuEWmIkApTpgBx7gQVQKAB0xS4WOGQyYWY2F1tK8Drzt1dxUngGQ28jdWe2mhZurBtGT7XwfcVZblTFestDLHQFh4CQEFJFHskVgPCmrtc2/eJuPUxHtWt8iNmob70QBdjJQ9b0qJRUOUCqEbv0mjSxrNzdxDu6drHMX6GEe49L/133rap5Vxai5iG1Y54pB/Y3MUMgr4hp5Ntix1Arn0PnlcyY6a1cE+ySFv/ZZ46/vY1HsA0s7F8/3EaAYgNTfanPuE0wIk2rmYV6qunBwAfEzuTs6dlJ63qnN+MfxeRhN+UfolTP8AckQEdhjXhoKcmezhr72ZfrHJrXfjXcnqdKbT0Ez99JW7ktFU+LyzSAfYq+Tt0291OmqyORvzn73pcTKFwSihkcW6B3ELalY5Rxc9HMgv4JOGcJKyKikVW1TpOiesjGFImUqgCdICiHTVcHNZCfjlrpYXZTVLdpDKVNaq11IfNRDuCtulsrbjfpq5u0vQTtXGyI2dnN9MKMIFURQVHQtGorJQjYyljtsa6p7PIN3jiF1W2zknfZay2F6xu7i1tPvaB3Lhk8CTSlFVzuXwvmrddu6aKFOAuEVRFuDdRsYOkoiMaPibKNbeGKMNEIzxPzAgjoKE8g9ehHxFg9dXjwdVfFWiLBFHGDFwPE0BHHjSgoSCrD8kgcuQYasc+M740bxzt0VtYpSDmaDxagZmPmLW7XeSLhhaZJil6R4WsHfgku/Tc91U/XOKqiLY4o+soIKKgts7PI52/wD1JiHBvkFLi64ClrExrTb4WuXFPLiFAD966qgAasPVb1VxvpziTEHS57slRliQABlB/Lkp8oGxPQFhUAbDW9mlU2tZ5U6/R6dEtYOsVeKaQ0JFMkiIt2bBkkVJFMhCFKUTCAeRzdu5jiIj9R6vnE4qxweNhxWOThZwJxUdT7SzE7szMSzsd2YljudfNzJZG8y9/Lk8g5kvZ3Lux6kn9odAPAUGlP046Q6TtvinM7U7RBsjIkeTNdm4podwYxECuZGNctEDLHIRQ5ESqrAJhAphAO/YB/J0hydtJeY24s4qCWWCRBXpVkKivXap320rx86Wt/BcyV8uOZGNOtFYE099BqoOicFOSNEGeTaPsflo62VV7TrPDS81aTsZWEfqs3aiQLMIBhIMnbZ/HoroLoqkUTUTD8pRMUeYsP6Pd+YfzljfFyQXNs0EsbyTcXjYqSKrGrKwZVZWVgQR4io1f+U9Tuz8oIi65COaCcTRuqR8ldQRWjOykFWKspBBB9tDr0IcF+Q6U2tMmDF10hqrymMoZWduYRcZBPIRevik0FKJSkVHSMe6VMVZddUxnCplT+Ru3bNPR/vhbs3R/VRX6ZoFQyT8EjaMx0FEDEhSfiZiSxLGp1i3qb2k1sLYfrEN54mLhIeTOHElTVioBYDYKPhAUUGuq44b8q5AuWFmZ/KJsMfP41I0lN2gy52ScqymGMZLOW8Ag5fMItywTTblA6Z024el5CQCgCh/Sz1HnGOF1NjZhiz9zyklrxDq6o5EYLKhUBdwQvw1pSidPULsaI3xtor6L9YfpeKR0rxKMyAuQrMGJbYgt8VK1r6Irh/yrgtXktjhpjH4+1ysnZZV42TlrMtCKL21s/QmkBYuoBdY7Jc8kooVI6pykOBfylKAdbLb0w9R7PuR+6bWXFpkpJJXYc5TGTMGEg4mMkqeRIBJoaeA1hP6gdjXWBTt25jyD2MaRqDxjD0iKlDyDgVHEAkDcV9uuRSeD/I6kI3VFBXG54l+rDyo2EZ6wXVRRSGkXzOSf+2VjIuMURfOXzBFQVxE5yiT6dvI3dNifSPvvELdohxUwvbdoZfMknqUZldqFEQhiyqeW5FNupqoyXqV2hk2tmYZGI2kwlj4JD86qVWoZmBUKxHHYb+4a7Fe4d8nKm4uTqsrYxBuLlGwMYqvH2C8pOIMlclIucjXsI4GPO4CUGbhm7tdw7O7OusB/PuU5gFVY+l3qDjXupMecVC91HGhKyXAMflOkiNGeNefmIrszlyzVrsSNJ7v1B7Lv0t470ZGVLd3YBkhIfzFZGVxypx4OyKqhQopTcDX1Jw75Glu8hoAxmBFsMhPwtuKqylr1FIxlshXSr0ZyIGNZNnTAs07cKHkGZVfZOfLsCROxe2S+l3fQy8mb8vCi+eaOaqvcIFmQlvMTgoK+YSTIgPB6/KNqYn1B7QOMTE88r9IkTxUKwsWicBeDciQ3AAeW5HNafMd9c1fhfyeeV3Ra7ISGOPg1C1x10tEspMWpCS++xb2TkGisaRpBt4xm2B1MuhMkLc4GBXt9AKXsnf0q9QpbG+sZ3xb/rG5WeVy8wbzEZ2UrxjCKKyPUcTXlTwGty+ovZcd3Z3cSZBfoYGhjUJEV4MqqQ1XLE0Rd+QpT3nXMe8FuRj7PYLN1HGPJRFfskvamUglPXD7upLTrRmwkhcqKQyjA7ZVpHIFKQrcnh6fcB7mN3Ty+j/fUuEhwRbFi1hneZWEk3MvIFV6koVoVVQAFFKV8TrfH6m9oRZaXMAZA3EsKxFSkXDihLLSjcqgsxqWNa+4a/j/AILcjZDPq7nKrnHkois2CcsrB+jPW/7srJWJFm2lPdqKQyjBRuqhHIFIQjcgp+n3Ae5jdyb0f76nwsGCZsWLW3nklVhJNzLyhQ9SUK0IVQAFFKe86IvU7tCLLTZgLkDcTRJGylIuAWMkrSj8qgs1SWNa+4aKlwY5KVGPtcGhJZJLVu8RjSKtNelZy0ixkko16WSiHqK7GAZP46Wh5AvqtnCKpTEEximA5DCUTGekHfuMgubNHxklheRhJo3kl4sFbkjArGrK6NujKRTcGoJGi/8AU3s7ITQXTJfx3ls5aKRUj5KWHF1IZyrI67MpG+1KEV0q4ziTyoir1RL22eYoZxmUUyhKLX1JW3fq5BRkei8TbIA3SiEpF8qZaRXcLKruTqOHConUEQ7FByt/TT1Gt8xZ5iNsTzx8Sx28Zebyo0UMAKBAzGrMzFnJZiST0GkM3fnY8+MusW65LheyM80nGLzHZiKmvLiooqqAqgKooPbppXfxx787XVW+85mkU5z+igWx2ZZJoiY5zptW5nVbXWBu3A/iQDGMIB+URHuPUak9Cu9JHLebjwCdh5spCjwArETQeFSdP0fq/wBqxoF8u9J8T5cYqfaaSAVPjTSyufBnkdeGlLZSTrH2TeiVKPpcQWMn7gmLiGjHDx00NIi7hnhVZAqsiv5LJgkJiqdu3YpezplfSDvvLx2kU7YtEs7ZYE4STbohYgtyRqtVm+IcetPAabsd6m9oYyS5khXIM91O0zcki2dgAeNGFFoo+E16e86U0nxE5QS1ZttOdr4watWoKcKMSNivizSpq0VgMbBL09JyxWJEKC1OYrnyBYrkDmA4fXpwuPTL1CubC5xchxX0Fz5FE824Kwm3XjGYAVPA0qH+bnU166RQd/dk297BkIxkfrYPNq/lwAyiZuTiUgjnv8vTjQU0lpPgtyMlKDWM7Vc48jE1Oan56NkEJ23/AHZWQsxGScuL1RaGVYKorFjW/gUjdP0/S+g/iN3brj0f76uMLb4NmxYtraWSRWEk3MtLxD8qoVIPFaAKKU950uh9Tu0IMrPl1GQM88aIylIuIWOvDjRgwI5NUljWvuGlrIcUuU0nVC0h4bDFqsFGr9FGJUlrqomDepyD+UrNkQWVjVFmVth3kq68XaIpkXRXMiskon2KDtP6ceotxjf1RL+qDjvo47fgXnIpCzPFKCVqsyM7/GtAysVZStBpti757Ihvv1nH+sxffVST8gsPWVVWSMgNQxOFX4TUqVDKwO+vGjxD5QIV+eqRXGNnq1gpMJRnFeVst/UimLWBkQmGU9FtRZARpaFJcvuVXf4gUVMcRJ2OYOtKemPqEllNjQcUcdNaR25iMtyUVY25rIi8fhm5/EX3qSdqEjW1u/uymu4r+mR+uiuXmEnlwcmLrwKMa7xcPhC+ApvsNcd5wp5KL0uTorFbF4WGsDqqPrMMVM29M07IU1msyh5BRm5hnMXFvVyriq9UZINzPVylMp9A8RTSek/frYqTDwnFRWs7QtLwkm+8aBSqMVMZRGNayGNV5tQn2a3x+o/ZqZJMpKMjJcRLKsfJIvgWYgutQ4ZgKUQOzcFqB7dIf/8AXNvH/LWbfor2X6dnvz3+6/ox+b/h/L/B00f+hfeX9tsP0XH9JJ1/5Hpp0/8AV/tf+1Xn6Tl8idP+U1eB11zrmnXzWRRcIqt3CSa6C6Z0V0FiFVRWRVKJFElUzgYiiahDCBiiAgID2HrCSOOaNopVDRMCGUgEEEUIIOxBGxB2I1kjtGwdCVdTUEbEEdCD4Eazy/IH8BeQ8iJmT1/jRLNcI2dZwpLOWTNAU6TZJfzOv7twzaikpESKy/YfcICQ3f6mMJQAnVb3XaeUwit/NcpcYZh8VhOxCqPEWs5DGJfZBKHh8EMI1bvbnqY0fG37iDMRsLhBV/8AjU25/v1If2hzrLjt/BTnNxHkUIvTcEsb+CrCVlUrdxoMavO18svMwKNdTtPvYho6dmXYs2KKoEFBuUy6JVDnMoAnGM3GTwrStBlzNjMhKyB47xfLDokhfy45STBIrMSOSSvsSAANhd+Ezljk4w+OniuI/wBwwJH75DR1+wqNRBZXVvFu89hrGhIJRUCBmlzY2KKL7hyg9mJFN+Rmi7BV/wBo+sO00GY/yKiK6IGKUviQelsuOM8d1c2TI0su8TRtUCirSpHw/FICzdQQaEmp1ObS6NDTZz08KH/b665cDZoYtilXjxITNpGOmY2OVg0WxHkI4dNxbw0vGsRM1Iqsw9IgHKJ0lTpnUMByrCB+sbuxn+lREPxqys3MmjgGrKx3oDvTqKgCnHbUvtbtmjVVPQgmvQ0O4P2/i/BqVGb41yW5FLvqlkeIX63jZC1JNeXRrz2KaqSkHGBFSE88euEEo0FbOn4nelKqoJzIpKG9RUvl1EZbrC2lzHH9Qs1+pkCwQBriUh25KgjjDPSM7KSoAqRsp05v3Dg8BGt/lruGCKMOfiYdGNQoqa/B+T9pA21oJ4Nfu8rwHsTfuaU2iZo2Ubv2uQVZ2KrZ0cPA/pWiX7FFVMO3idIhSgYA8TEEPr1JsZ2n3Jn253wfE4c+FVa9lHsHEtHbKfaTJN7BGd9Ub6g/0m7eKJ8d2JHzuCCDcuKBffGviff08QfDWqKk0aoZvV4il0SvRVWq0E0SZRUJDNEmbFm3RIVMhSJJFDyOJSB5HN3Mbt9RHq3MTiMbgrFMdioVhs0rRR4k7lmY1Z3Y7s7Esx3JJ1xvk8nkMxeyZHKTPPeymrO5qSf2h7ANh4aVfTlpBo6NGjo0aOjRo6NGjo0aOjRo6NGjo0aOjRo6NGjo0aOjRo6NGjo0aOjRo6NGjo0aOjRo6NGjo0aOjRo6NGjo0aOjRo6NGuFZf0JIfoL8wb+kv6E/J/6w/wAR/f6bMz/Jsv8AFfl/6R+h/wCM/c6WY/8Ajifpvm/gv0n9b79UY8q/0q4/sv8A89/8b/z3+OX+c/4z/ddcm5z+ON/mv1/8O+b+u/b/AA66N7Z/QD/Onp/CdPwftaY7F/6Vt/7Jz86h+g/5x+U35v8Aw/738HTVb/px/I//AM9+i/D+3p+yv8UP+dHj+j660AY7/RpL+qb82l/VH/R/+IH5P/F11D2J/Jf/AIJ4fyZ+i/D79c19y/x7/wAR8f45+k07nU51HNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNHRo0dGjR0aNf/2Q==';
+  var UOP_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function banner(c) {
+    return '<header class="uhead"><img class="ulogo" src="' + UOP_LOGO + '" alt="Πανεπιστήμιο Πατρών">' +
+      '<div class="udept"><b>Τμήμα Πολιτικών Μηχανικών</b><span>Αν. Καθ. Παναγιώτης Πελέκης</span></div>' +
+      '<div class="uapp"><h1>' + UOP_ICON + ' ' + (c.appName || ('Διαδραστικές Ασκήσεις · ' + c.title)) + ' <span class="ver">' + (c.version || 'v1.0') + '</span></h1>' +
+      '<p>' + (c.desc || c.subtitle) + '</p></div></header>';
+  }
+  function init(c) {
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { init(c); }); return; }
+    cfg = c;
+    document.title = c.title + ' · Θεμελιώσεις';
+    document.body.appendChild(el(banner(c)));
+    var app = el('<div class="app"><aside class="side" id="side"></aside><main class="main" id="main"></main></div>');
+    document.body.appendChild(app);
+    renderSide();
+    var h = location.hash.replace('#', ''), stepReq = 0;
+    var sm = /^(.*)-step(\d+)$/.exec(h); if (sm) { h = sm[1]; stepReq = parseInt(sm[2]); }
+    var first = cfg.exercises[0].id;
+    go(cfg.exercises.some(function (e) { return e.id === h; }) || h === 'sheet' ? h : first);
+    if (stepReq > 0 && ex()) { state.step = Math.min(stepReq, ex().steps.length); renderMain(false); }
+    window.addEventListener('hashchange', function () {
+      var id = location.hash.replace('#', ''), mm = /^(.*)-step(\d+)$/.exec(id); if (mm) id = mm[1];
+      if (id && id !== state.exId) go(id);
+      if (mm && ex()) { state.step = Math.min(parseInt(mm[2]), ex().steps.length); renderMain(false); }
+    });
+    document.addEventListener('click', function (ev) { var sd = $('#side'); if (sd && sd.classList.contains('open') && !sd.contains(ev.target) && !ev.target.closest('#menu')) sd.classList.remove('open'); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return;
+      if (ev.key === ' ' && (ev.target.tagName === 'BUTTON' || ev.target.tagName === 'A')) return;
+      if (ev.key === 'ArrowRight' || ev.key === ' ') { ev.preventDefault(); next(); }
+      else if (ev.key === 'ArrowLeft') { ev.preventDefault(); prev(); }
+      else if (ev.key === 'p' || ev.key === 'P' || ev.key === 'π') togglePresent();
+      else if (ev.key === 'f' || ev.key === 'F' || ev.key === 'φ') fullscreen();
+      else if (ev.key === 'Home') { state.step = 0; renderMain(false); }
+      else if (ev.key === 'End') { state.step = ex().steps.length; renderMain(false); }
+    });
+  }
+  function renderSide() {
+    var s = '<div class="brand"><div class="uni">' + cfg.uni + '</div><h1>' + cfg.title + '</h1><div class="sub">' + cfg.subtitle + '</div></div><nav class="nav">';
+    var grp = null;
+    cfg.exercises.forEach(function (e) {
+      if (e.group && e.group !== grp) { grp = e.group; s += '<div class="grp">' + grp + '</div>'; }
+      s += '<button data-id="' + e.id + '"><span class="n">' + e.num + '</span><span class="t">' + e.title + '</span></button>';
+    });
+    s += '<div class="grp">Αναφορά</div><button data-id="sheet"><span class="n">Σ</span><span class="t">Τυπολόγιο, πίνακες και διαγράμματα</span></button>';
+    s += '</nav><div class="foot">' + cfg.footer + '<br>Πλήκτρα: <span class="kbd">→</span> επόμενο βήμα, <span class="kbd">←</span> πίσω, <span class="kbd">P</span> παρουσίαση, <span class="kbd">F</span> πλήρης οθόνη</div>';
+    $('#side').innerHTML = s;
+    $('#side').addEventListener('click', function (ev) { var b = ev.target.closest('button[data-id]'); if (b) { go(b.dataset.id); $('#side').classList.remove('open'); } });
+  }
+  function go(id) {
+    state.exId = id; state.step = 0; state.showAll = false; stopPlay();
+    try { if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); } catch (e) { }
+    document.querySelectorAll('.nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.id === id); });
+    renderMain(true);
+    window.scrollTo({ top: 0 });
+  }
+  function topbar(extra) {
+    return '<div class="topbar"><button class="btn menu-btn" id="menu">☰ Ασκήσεις</button>' + (extra || '') + '<span class="sp"></span>' +
+      '<button class="btn" id="present" title="Μεγαλύτερη γραμματοσειρά, χωρίς πλαϊνό μενού (P)">▣ Παρουσίαση</button>' +
+      '<button class="btn" id="theme" title="Εναλλαγή φωτεινού/σκούρου θέματος">◐ Θέμα</button></div>';
+  }
+  function wireTop() {
+    $('#menu').onclick = function () { $('#side').classList.toggle('open'); };
+    $('#present').onclick = togglePresent;
+    $('#theme').onclick = function () { var r = document.documentElement; var dark = r.getAttribute('data-theme') === 'dark' || (!r.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches); r.setAttribute('data-theme', dark ? 'light' : 'dark'); };
+  }
+  function togglePresent() { document.body.classList.toggle('present'); }
+  function fullscreen() { var d = document.documentElement; try { if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(function () { }); else if (document.exitFullscreen) document.exitFullscreen(); } catch (e) { } }
+
+  function renderMain(full, scroll) {
+    if (state.exId === 'sheet') { renderSheet(); return; }
+    var e = ex(); if (!e) return;
+    var pr = params(e), r = e.compute(pr);
+    var main = $('#main');
+    if (full || !$('#exroot')) {
+      var h = topbar('<span class="tags">' + (e.tags || []).map(function (t) { return '<span class="tag">' + t + '</span>'; }).join('') + '</span>');
+      h += '<div id="exroot"><div class="ex-head"><span class="kicker">' + cfg.kicker + ' · ' + (e.source || '') + '</span><h2>' + e.num + '. ' + e.title + '</h2></div>';
+      h += '<div class="grid2"><div style="display:grid;gap:16px;min-width:0"><div class="card"><h3>Εκφώνηση</h3><div class="statement">' + e.statement + '</div></div>' +
+        '<div class="card"><h3>Σχήμα</h3><div class="fig-wrap"><div class="fig" id="fig"></div><div class="fig-cap" id="figcap"></div></div></div></div>' +
+        '<div style="display:grid;gap:16px;min-width:0"><div class="card"><h3>Δεδομένα – πειραματιστείτε</h3><div class="sliders" id="sliders"></div><div class="sliders-foot"><button class="btn" id="reset">↺ Τιμές εκφώνησης</button><span>Αλλάξτε τα δεδομένα και δείτε πώς αλλάζει κάθε βήμα της λύσης.</span></div></div>' +
+        '<div class="card" id="quick"><h3>Βασικά μεγέθη</h3><div id="quickbody"></div></div></div></div>';
+      h += '<div class="card"><div class="steps-head"><h3 style="margin:0">Λύση βήμα-βήμα</h3><span class="sp" style="flex:1"></span><span class="prog" id="prog"></span>' +
+        '<button class="btn" id="prev">← Πίσω</button><button class="btn primary" id="next">Επόμενο βήμα →</button><button class="btn" id="play">▶ Αυτόματα</button><button class="btn" id="all">Όλα</button></div>' +
+        '<div class="progress"><i id="pbar"></i></div><div class="steps" id="steps"></div><div id="resbox"></div></div>';
+      h += '</div>';
+      main.innerHTML = h;
+      wireTop();
+      renderSliders(e);
+      $('#reset').onclick = function () { state.params[e.id] = {}; renderSliders(e); renderMain(false); };
+      $('#prev').onclick = prev; $('#next').onclick = next;
+      $('#play').onclick = function () { if (state.playing) stopPlay(); else { if (state.step >= e.steps.length) state.step = 0; state.playing = setInterval(function () { if (state.step >= e.steps.length) stopPlay(); else next(); }, cfg.playInterval || 4500); $('#play').textContent = '⏸ Παύση'; next(); } };
+      $('#all').onclick = function () { stopPlay(); if (state.showAll) { state.showAll = false; state.step = 0; } else { state.showAll = true; state.step = e.steps.length; } renderMain(false); };
+    }
+    // figure
+    var stepObj = state.step > 0 ? e.steps[state.step - 1] : null;
+    var figHtml = e.figure(pr, r, state.step - 1);
+    var fig = $('#fig'); fig.innerHTML = figHtml;
+    var hl = stepObj && stepObj.hl;
+    fig.classList.toggle('focus', !!(hl && hl.length));
+    if (hl && hl.length) fig.querySelectorAll('[data-k]').forEach(function (n) { var on = hl.indexOf(n.getAttribute('data-k')) >= 0; n.classList.toggle('hl', on); if (on) n.classList.add('a-pop'); });
+    $('#figcap').innerHTML = stepObj && stepObj.cap ? stepObj.cap : (e.figcap || '');
+    // quick values
+    $('#quickbody').innerHTML = e.quick ? e.quick(pr, r) : ''; $('#quick').hidden = !e.quick;
+    $('#all').textContent = state.showAll ? 'Απόκρυψη' : 'Όλα';
+    // steps
+    var sh = '';
+    for (var i = 0; i < Math.min(state.step, e.steps.length); i++) {
+      var st = e.steps[i];
+      sh += '<div class="step ' + (i === state.step - 1 ? 'cur' : 'done') + '"><div class="st"><span class="no">ΒΗΜΑ ' + (i + 1) + '</span><h4>' + (typeof st.title === 'function' ? st.title(pr, r) : st.title) + '</h4></div><div class="body">' + st.body(pr, r) + '</div></div>';
+    }
+    $('#steps').innerHTML = sh;
+    $('#resbox').innerHTML = state.step >= e.steps.length && e.result ? '<div class="result"><h3>Αποτέλεσμα</h3>' + e.result(pr, r) + '</div>' : '';
+    $('#prog').textContent = 'Βήμα ' + state.step + ' / ' + e.steps.length;
+    $('#pbar').style.width = (100 * state.step / e.steps.length) + '%';
+    $('#prev').disabled = state.step === 0; $('#next').disabled = state.step >= e.steps.length;
+    var cur = $('.step.cur'); if (cur && scroll && !state.showAll) cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function renderSliders(e) {
+    var pr = params(e), df = defaults(e), s = '';
+    (e.givens || []).forEach(function (g) {
+      var changed = Math.abs(pr[g.key] - df[g.key]) > 1e-9;
+      s += '<div class="sl' + (changed ? ' changed' : '') + '"><label for="sl_' + g.key + '">' + g.label + '</label><span class="v">' + fmt(pr[g.key], g.dec === undefined ? (g.step < 1 ? 2 : 0) : g.dec) + '<small>' + (g.unit || '') + '</small></span><input type="range" id="sl_' + g.key + '" data-key="' + g.key + '" min="' + g.min + '" max="' + g.max + '" step="' + g.step + '" value="' + pr[g.key] + '"></div>';
+    });
+    $('#sliders').innerHTML = s || '<span style="color:var(--muted);font-size:13px">Η άσκηση δεν έχει μεταβλητά δεδομένα.</span>';
+    $('#sliders').querySelectorAll('input').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        state.params[e.id] = state.params[e.id] || {}; state.params[e.id][inp.dataset.key] = parseFloat(inp.value);
+        var g = e.givens.filter(function (x) { return x.key === inp.dataset.key; })[0];
+        inp.parentNode.querySelector('.v').innerHTML = fmt(parseFloat(inp.value), g.dec === undefined ? (g.step < 1 ? 2 : 0) : g.dec) + '<small>' + (g.unit || '') + '</small>';
+        inp.parentNode.classList.toggle('changed', Math.abs(parseFloat(inp.value) - g.value) > 1e-9);
+        renderMain(false);
+      });
+    });
+  }
+  function next() { var e = ex(); if (!e || state.step >= e.steps.length) { stopPlay(); return; } state.step++; renderMain(false, true); }
+  function prev() { var e = ex(); if (!e || state.step <= 0) return; state.step--; renderMain(false, true); }
+  function stopPlay() { if (state.playing) { clearInterval(state.playing); state.playing = null; var b = $('#play'); if (b) b.textContent = '▶ Αυτόματα'; } }
+  function renderSheet() {
+    var main = $('#main');
+    var h = topbar() + '<div class="ex-head"><span class="kicker">' + cfg.kicker + '</span><h2>Τυπολόγιο, πίνακες και διαγράμματα</h2></div><div class="sheet">';
+    cfg.sheet.forEach(function (c) { h += '<div class="card' + (c.wide ? ' wide' : '') + '"><h3>' + c.title + '</h3>' + c.html + '</div>'; });
+    main.innerHTML = h + '</div>';
+    wireTop();
+  }
+  return { init: init, go: go, state: state };
+})();
+
+</script>
+<script>
+/* Τοίχοι αντιστήριξης – οι Ασκήσεις 1, 3 και 5 του τεύχους «Υποδειγματικές Ασκήσεις Φέρουσας Ικανότητας» (Δεκέμβριος 2026).
+   Ίδια δεδομένα και ίδια βήματα με το τεύχος. Κάθε ενδιάμεσο στρογγυλεύεται όπως τυπώνεται και τα επόμενα βήματα
+   χρησιμοποιούν τη στρογγυλεμένη τιμή, ώστε κάθε τυπωμένη πράξη να επαληθεύεται ακριβώς. */
+'use strict';
+var EX = [];
+var GRP_W = 'Τοίχοι αντιστήριξης (λείος τοίχος, Rankine)';
+var GC = 24;          // γc σκυροδέματος (kN/m³)
+TEXSYM.xbar = '<i>x̄</i>';
+var fmt0 = fmt;
+fmt = function (x, d) { return fmt0(x, d).replace(/^-/, '−'); };   // αρνητικοί με «−» (U+2212)
+
+/* ---------- βοηθητικά ---------- */
+function rd(x, d) { var k = Math.pow(10, d); return Math.round(x * k + (x >= 0 ? 1e-7 : -1e-7)) / k; }   // στρογγύλευση όπως τυπώνεται
+function nz(x, d) { var s = fmt(x, d); if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, ''); return s; }  // χωρίς μηδενικά στο τέλος
+/* πολυώνυμο: [[συντελεστής, μεταβλητή, δεκαδικά, σταθερά δεκαδικά;], …] -> «48.50L^2 + 135.8L − 61.14» */
+function poly(list) {
+  var s = '';
+  list.forEach(function (t) {
+    var c = t[0]; if (Math.abs(c) < 1e-12) return;
+    var txt = (t[3] ? fmt(Math.abs(c), t[2]) : nz(Math.abs(c), t[2])) + (t[1] || '');
+    s += s === '' ? (c < 0 ? '−' : '') + txt : (c < 0 ? ' − ' : ' + ') + txt;
+  });
+  return s || '0';
+}
+function sgnM(x, d) { return (x < 0 ? '−' : '+') + fmt(Math.abs(x), d); }
+function dl(rows) { return '<dl class="given">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>'; }
+
+/* Τομή τοίχου ΩΣ. Συντεταγμένες σε m: x από το μπροστινό άκρο Α του πέλματος, y προς τα πάνω από τη βάση.
+   o = { H, tb, t, a, B, Lab: {L, B, H}, fill, found, foundType, W: [{k, x, y0, y1, lbl, side}], sa, sq, Pa: label, Pq: label,
+         Ex: {z, lbl}, q: label, key: {x0, x1, h, lbl}, Pp: {h, sA, sB}, Bp: {x0, x1, lbl}, SV: {x, lbl}, O: bool, aria } */
+function wallFig(o) {
+  var top = o.q ? 74 : 50, s = Math.min(300 / o.B, 300 / o.H), x0 = 165;
+  var X = function (x) { return x0 + x * s; };
+  var a = o.a, t = o.t, tb = o.tb, B = o.B, H = o.H, xb = a + t;
+  var tw = function (str) { var c = String(str).replace(/<[^>]*>/g, ''), sp = c.split(' ').length - 1; return (c.length - sp) * 7.2 + sp * 3.6; };   // πλάτος ετικέτας σε px (περίπου)
+  // ωθήσεις στο κατακόρυφο επίπεδο από το άκρο του πέλματος
+  var pmax = (o.sq || 0) + (o.sa || 0), ps = pmax > 0 ? 95 / pmax : 0, wq = (o.sq || 0) * ps, wa = (o.sa || 0) * ps, wT = wq + wa;
+  var xr = X(B) + wT + 58;          // αρχή των βελών των συνισταμένων
+  var Wd = Math.max(700, Math.ceil(xr + 14 + Math.max(o.sa ? tw(o.Pa) : 0, o.sq ? tw(o.Pq) : 0, o.Ex ? tw(o.Ex.lbl) : 0)));
+  // διαστάσεις κάτω από τη βάση: πιο χαμηλά όταν υπάρχει βαθύ κλειδί
+  var kd = o.key ? Math.max(o.key.h * s, 3) : 0, offBp = Math.max(52, o.key ? kd + 46 : 0), offB = o.Bp ? offBp + 28 : Math.max(80, o.key ? kd + 46 : 0);
+  var yb = top + o.H * s, Hd = Math.round(yb + Math.max(118, offB + 38));
+  var Y = function (y) { return yb - y * s; };
+  var h = SVG.open(Wd, Hd, 'aria-label="' + (o.aria || 'Τοίχος αντιστήριξης ΩΣ') + '"');
+  // έδαφος θεμελίωσης (σκουρότερο) και επίχωση (πάνω από την πτέρνα ως την άνω στάθμη του πέλματος, πίσω από το πέλμα ως τη βάση)
+  h += SVG.soil(0, yb, Wd, Hd - yb, o.foundType || 'sand');
+  if ((o.foundType || 'sand') === 'sand') h += SVG.rect(0, yb, Wd, Hd - yb, '', 'fill="var(--soil-2)" opacity=".35"');
+  h += SVG.soil(X(xb), Y(H), X(B) - X(xb), Y(tb) - Y(H), 'sand') + SVG.soil(X(B), Y(H), Wd - X(B), yb - Y(H), 'sand');
+  h += SVG.ground(8, X(0) - 2, yb, 'left');
+  h += SVG.ground(X(xb), Wd - 8, Y(H), 'right');
+  // τοίχος (και κλειδί, με υπόστρωμα ώστε το αχνό κλειδί να μη μοιάζει με έδαφος)
+  h += '<g data-k="wall">' + SVG.rect(X(0), Y(tb), B * s, tb * s, 'conc') + SVG.rect(X(a), Y(H), t * s, (H - tb) * s, 'conc') + '</g>';
+  if (o.key) {
+    var kx0 = X(o.key.x0), kw = (o.key.x1 - o.key.x0) * s;
+    h += SVG.rect(kx0, Y(0), kw, kd, '', 'fill="var(--panel-2)"') +
+      '<g data-k="key">' + SVG.rect(kx0, Y(0), kw, kd, 'conc') +
+      SVG.label(kx0 + kw / 2, Y(0) + kd + 16, 'κλειδί', 'lbl-muted') +
+      (o.key.lbl ? SVG.dim(X(o.key.x1), Y(0), X(o.key.x1), Y(0) + kd, '', X(B) + 12 - X(o.key.x1)) + SVG.label(X(B) + 18, Y(0) + kd / 2 + 5, o.key.lbl, 'math', 'start') : '') + '</g>';
+  }
+  h += SVG.line(X(B), Y(H), X(B), Y(0), 'thin dash', 'opacity=".7"');
+  if (o.sq) {
+    h += '<g data-k="Pq">' + SVG.pressure(X(B), Y(H), Y(0), wq, wq, 1, 'load-fill', '', 6) +
+      SVG.label(X(B) + wq + 4, Y(H) + 16, 'K<tspan dy="4" font-size="10">a</tspan><tspan dy="-4">·q</tspan>', 'lbl-load', 'start') +
+      SVG.arrow(xr, Y(H / 2), X(B) + 4, Y(H / 2), 'load', '', 3.5) + SVG.label(xr + 4, Y(H / 2) + 5, o.Pq, 'lbl-load math', 'start') + '</g>';
+  }
+  if (o.sa) {
+    h += '<g data-k="Pa">' + SVG.pressure(X(B) + wq, Y(H), Y(0), 0, wa, 1, 'load-fill', '', 5) +
+      SVG.label(X(B) + wT + 4, Y(0) + 15, tsub('σ', 'a') + ' = ' + fmt(o.sa, 1) + ' kPa', 'lbl-load', 'start') +
+      SVG.arrow(xr, Y(H / 3), X(B) + 4, Y(H / 3), 'load', '', 3.5) + SVG.label(xr + 4, Y(H / 3) + 5, o.Pa, 'lbl-load math', 'start') + '</g>';
+  }
+  // ετικέτα επίχωσης: χαμηλότερα όταν υπάρχει επιφόρτιση ή όταν η Eₓ είναι κοντά στην επιφάνεια
+  var fy = Y(H) + (o.q ? 40 : 20);
+  if (o.Ex) {
+    var ye = Y(o.Ex.z), yl = ye, yPa = Y(H / 3);
+    if (o.sa && Math.abs(ye - yPa) < 18) yl = ye <= yPa ? yPa - 18 : yPa + 18;   // να μην ακουμπά την ετικέτα της Pa
+    if (ye - Y(H) < 16) yl = Y(H) - 13;                                          // στην κορυφή: η ετικέτα πάνω από την επιφάνεια
+    else if (Math.abs(yl + 5 - fy) < 16) fy = yl + 23;
+    h += '<g data-k="Ex">' + SVG.arrow(xr, ye, X(xb) + 4, ye, 'load', '', 3.5) + SVG.label(xr + 4, yl + 5, o.Ex.lbl, 'lbl-load math', 'start') + '</g>';
+  }
+  if (o.q) h += SVG.udl(X(xb), Wd - 24, Y(H), 30, o.q, 'data-k="q"');
+  // βάρη
+  (o.W || []).forEach(function (w) {
+    var ym = (Y(w.y0) + Y(w.y1)) / 2;
+    // w.xmax: όριο δεξιά (το άκρο της πτέρνας)· αν η ετικέτα δεν χωρά, μπαίνει πάνω από την ουρά του βέλους
+    var lblW = w.xmax !== undefined && w.side !== 'left' && X(w.xmax) - X(w.x) - 9 < tw(w.lbl) + 4 ? SVG.label(X(w.x), Y(w.y0) - 6, w.lbl, 'math') :
+      SVG.label(X(w.x) + (w.side === 'left' ? -9 : 9), ym + 5, w.lbl, 'math', w.side === 'left' ? 'end' : 'start');
+    h += '<g data-k="' + w.k + '">' + SVG.arrow(X(w.x), Y(w.y0), X(w.x), Y(w.y1), 'weight', '', 3) + lblW + '</g>';
+  });
+  // παθητική αντίσταση μπροστά από το κλειδί (από το Α ως το Β)
+  if (o.Pp && o.Pp.h > 0) {
+    var hp = o.Pp.h, wA = 34, wB = 34 * o.Pp.sB / o.Pp.sA, yc = Y(-hp / 2);
+    h += '<g data-k="Pp">' + SVG.pressure(X(0), Y(0), Y(-hp), wA, wB, -1, 'fill-green', '', 0) +
+      SVG.arrow(X(0) - wB - 46, yc, X(0) - 4, yc, 'fg', '', 3) + SVG.label(X(0) - wB - 50, yc + 5, tsub('P', 'p'), 'math', 'end') +
+      SVG.point(X(0), Y(-hp), 'B', -16, 16) + '</g>';
+  }
+  // συνισταμένη των κατακόρυφων
+  if (o.SV) h += '<g data-k="SV">' + SVG.arrow(X(o.SV.x), Y(tb + Math.min(1.6, 0.35 * H)), X(o.SV.x), Y(0) - 3, 'fg', '', 4.5) +
+    SVG.label(X(o.SV.x) + 9, Y(tb + Math.min(1.2, 0.27 * H)), o.SV.lbl || 'ΣV', 'math', 'start') + '</g>';
+  // σημεία
+  h += '<g data-k="A">' + SVG.point(X(0), Y(0), 'A', -18, o.Pp ? -6 : 18) + '</g>';
+  if (o.O) h += '<g data-k="O">' + SVG.point(X(B / 2), Y(0), 'O', -5, 22) + '</g>';
+  // διαστάσεις
+  h += SVG.dim(X(0) - 26, Y(0), X(0) - 26, Y(H), o.Lab.H, -44);
+  // πάχος κορμού: με επιφόρτιση αριστερά, ώστε να μην ακουμπά το πρώτο βέλος της q
+  h += o.q ? SVG.label(X(xb) - 7, Y(H) - 7, nz(t, 2), 'lbl-muted', 'end') : SVG.label(X(a + t / 2), Y(H) - 7, nz(t, 2), 'lbl-muted');
+  if (a > 0.01) h += SVG.dim(X(0), Y(tb), X(a), Y(tb), nz(a, 2), -12);
+  // L: σύντομη ετικέτα όταν δεν χωρά· μακριά από το βέλος ΣV όταν χωρά δίπλα του
+  var lx1 = X(xb), lx2 = X(B), lab = o.Lab.L, lw = tw(lab), lcx = (lx1 + lx2) / 2;
+  if (lx2 - lx1 < lw + 6 && o.Lab.Ls) { lab = o.Lab.Ls; lw = tw(lab); }
+  if (o.SV) {
+    var xs = X(o.SV.x);
+    if (xs > lx1 && xs < lx2 && Math.abs(xs - lcx) < lw / 2 + 8) { if (xs - lx1 >= lw + 16) lcx = (lx1 + xs) / 2; else if (lx2 - xs >= lw + 16) lcx = (xs + lx2) / 2; }
+  }
+  h += '<g data-k="L">' + SVG.dim(lx1, Y(tb), lx2, Y(tb), '', -12) + SVG.label(lcx, Y(tb) - 17, lab, 'math') + '</g>';
+  h += '<g data-k="Bdim">' + SVG.dim(X(0), Y(0), X(B), Y(0), o.Lab.B, offB) + '</g>';
+  if (o.Bp) {   // B′: η ετικέτα κάτω από τη γραμμή της, μετατοπισμένη ώστε να μην περνά τις γραμμές του B
+    var bw = tw(o.Bp.lbl), bc = Math.min(Math.max((X(o.Bp.x0) + X(o.Bp.x1)) / 2, X(0) + 6 + bw / 2), X(B) - 6 - bw / 2);
+    h += '<g data-k="Bp">' + SVG.dim(X(o.Bp.x0), Y(0), X(o.Bp.x1), Y(0), '', offBp) + SVG.label(bc, Y(0) + offBp + 15, o.Bp.lbl, 'math') + '</g>';
+  }
+  // ετικέτες εδαφών
+  h += SVG.label(Wd - 12, fy, o.fill, '', 'end');
+  if (o.found) h += SVG.label(Wd - 12, Hd - 12, o.found, '', 'end');
+  return h + SVG.close();
+}
+function wlab(i) { return tsub('W', String(i)); }
+
+/* ===================== Άσκηση 1 ===================== */
+EX.push({
+  id: 'w1', num: 1, group: GRP_W, source: 'Άσκηση 1 του τεύχους',
+  title: 'Μήκος πέλματος L ώστε να μην υπάρχει εκκεντρότητα στη βάση τοίχου',
+  tags: ['Τοίχος ΩΣ', 'Ενεργητικές ωθήσεις', 'Εκκεντρότητα'],
+  statement: p('Για τον τοίχο αντιστήριξης ΩΣ του σχήματος να υπολογίσετε τη διάσταση ' + m('L') + ' ώστε να μην εμφανίζεται εκκεντρότητα στη βάση του τοίχου. Ο τοίχος να θεωρηθεί λείος.') +
+    '<ul><li>Αμμοχάλικο: ' + m('φ = 34.5°,\\; γ = 17\\unit{kN/m³}') + '</li><li>Σκυρόδεμα: ' + m('γ_c = 24\\unit{kN/m³}') + '</li><li>Κορμός 0.4 m, πέλμα πάχους 0.5 m, προεξοχή εμπρός 1.0 m, ύψος ' + m('H = 5.5\\unit{m}') + '</li></ul>' +
+    p('<b>Διαδικασία:</b> κατακόρυφες δυνάμεις → ροπές ως προς το σημείο Α (άκρο πέλματος) → απαίτηση ' + m('\\frac{ΣM_A}{ΣV} = \\frac{B}{2}') + ' (ισοδύναμα ' + m('ΣM_O = 0') + ' ως προς το μέσο της βάσης).'),
+  givens: [
+    { key: 'H', label: 'Ύψος τοίχου H', unit: 'm', value: 5.5, min: 3, max: 9, step: 0.1, dec: 1 },
+    { key: 'phi', label: 'Γωνία τριβής φ', unit: '°', value: 34.5, min: 25, max: 42, step: 0.5, dec: 1 },
+    { key: 'g', label: 'Ειδικό βάρος εδάφους γ', unit: 'kN/m³', value: 17, min: 14, max: 22, step: 0.5, dec: 1 },
+    { key: 't', label: 'Πάχος κορμού', unit: 'm', value: 0.4, min: 0.25, max: 1, step: 0.05, dec: 2 },
+    { key: 'a', label: 'Προεξοχή εμπρός (πόδι)', unit: 'm', value: 1.0, min: 0, max: 3, step: 0.1, dec: 1 }
+  ],
+  compute: function (q) {
+    var tb = 0.5, b0 = rd(q.a + q.t, 2);
+    var W1 = rd((q.H - tb) * GC * q.t, 1), x1 = rd(q.a + q.t / 2, 2), M1 = rd(W1 * x1, 2);
+    var c2 = rd(GC * tb, 2), c20 = rd(c2 * b0, 2);                 // W2 = c2 L + c20
+    var c3 = rd((q.H - tb) * q.g, 1);                               // W3 = c3 L
+    var Ka = rd(GEO.Ka(q.phi), 3), sa = rd(Ka * q.g * q.H, 1), Pa = rd(0.5 * sa * q.H, 1), za = rd(q.H / 3, 3), Ma = rd(Pa * za, 1);
+    var m2a = rd(c2 / 2, 2), m1a = rd((c2 * b0 + c20) / 2, 2), m0a = rd(c20 * b0 / 2, 2);   // ροπή W2
+    var m2b = rd(c3 / 2, 2), m1b = rd(c3 * b0, 2);                                          // ροπή W3
+    var v1 = rd(c2 + c3, 2), v0 = rd(W1 + c20, 2);                                           // ΣV = v1 L + v0
+    var m2 = rd(m2a + m2b, 2), m1 = rd(m1a + m1b, 2), m0 = rd(M1 + m0a - Ma, 2);             // ΣM_A = m2 L² + m1 L + m0
+    // (b0 + L)(v1 L + v0) = 2 (m2 L² + m1 L + m0): v1 = 2 m2, οι όροι L² απαλείφονται
+    var lhs1 = rd(v1 * b0 + v0, 2), lhs0 = rd(b0 * v0, 2), rhs1 = rd(2 * m1, 2), rhs0 = rd(2 * m0, 2);
+    var den = rd(rhs1 - lhs1, 2), num = rd(lhs0 - rhs0, 2), L = num / den, ok = isFinite(L) && L > 0;
+    var Lr = ok ? rd(L, 2) : 0, B = rd(b0 + Lr, 2);
+    var SV = rd(v1 * Lr + v0, 1), SM = rd(m2 * Lr * Lr + m1 * Lr + m0, 1), xbar = rd(SM / SV, 2);
+    return { tb: tb, b0: b0, W1: W1, x1: x1, M1: M1, c2: c2, c20: c20, c3: c3, Ka: Ka, sa: sa, Pa: Pa, za: za, Ma: Ma, m2a: m2a, m1a: m1a, m0a: m0a, m2b: m2b, m1b: m1b,
+      v1: v1, v0: v0, m2: m2, m1: m1, m0: m0, lhs1: lhs1, lhs0: lhs0, rhs1: rhs1, rhs0: rhs0, den: den, num: num, L: L, Lr: Lr, ok: ok, B: B, SV: SV, SM: SM, xbar: xbar };
+  },
+  figure: function (q, r, step) {
+    var L = r.ok ? r.Lr : 1.0, B = r.b0 + L, tb = r.tb, H = q.H, xb = r.b0;
+    return wallFig({
+      H: H, tb: tb, t: q.t, a: q.a, B: B, aria: 'Τοίχος ΩΣ με τα βάρη, την ενεργητική ώθηση και τη διάσταση L',
+      Lab: { H: 'H = ' + fmt(H, 1) + ' m', L: r.ok ? 'L = ' + fmt(r.Lr, 2) + ' m' : 'L = ;', Ls: 'L', B: 'B = ' + nz(r.b0, 2) + ' + L = ' + (r.ok ? fmt(r.B, 2) + ' m' : ';') },
+      fill: 'Αμμοχάλικο: φ = ' + nz(q.phi, 1) + '°, γ = ' + nz(q.g, 1) + ' kN/m³', sa: r.sa, Pa: tsub('P', 'a') + ' (H/3)',
+      W: [{ k: 'W1', x: q.a + q.t / 2, y0: tb + 0.8 * (H - tb), y1: tb + 0.45 * (H - tb), lbl: wlab(1), side: 'left' },
+        { k: 'W3', x: xb + L / 2, y0: tb + 0.8 * (H - tb), y1: tb + 0.45 * (H - tb), lbl: wlab(3), xmax: B },
+        { k: 'W2', x: B / 2 + 0.12 * B, y0: tb / 2, y1: -0.85 * Math.min(1, H / 5), lbl: wlab(2) }],
+      SV: step >= 4 && r.ok ? { x: B / 2, lbl: 'ΣV (e = 0)' } : null, O: true
+    });
+  },
+  figcap: 'Λείος τοίχος: η ενεργητική ώθηση λαμβάνεται στο κατακόρυφο επίπεδο που περνά από το άκρο του πέλματος, το έδαφος πάνω από το πέλμα (W₃) λογίζεται ως βάρος.',
+  quick: function (q, r) {
+    return dl([[m('K_a'), fmt(r.Ka, 3)], [m('σ_a') + ' (βάση)', fmt(r.sa, 1) + ' kPa'], [m('P_a'), fmt(r.Pa, 1) + ' kN/m'],
+      [m('ΣV'), r.ok ? fmt(r.SV, 1) + ' kN/m' : '–'], [m('L'), r.ok ? '<b>' + fmt(r.Lr, 2) + ' m</b>' : '–'], [m('B'), r.ok ? fmt(r.B, 2) + ' m' : '–']]);
+  },
+  steps: [
+    { title: 'Κατακόρυφες δυνάμεις (ανά τρέχον μέτρο)', hl: ['W1', 'W2', 'W3', 'wall'], body: function (q, r) {
+      return p('Τρία βάρη: κορμός ' + m('W_1') + ', πέλμα ' + m('W_2') + ', επίχωση πάνω από το πέλμα ' + m('W_3') + '. Τα ' + m('W_2') + ', ' + m('W_3') + ' εξαρτώνται από το άγνωστο ' + m('L') + '.') +
+        eqs([['W_1 = (H − 0.5)\\,γ_c\\,' + nz(q.t, 2) + ' = (' + fmt(q.H, 1) + ' − 0.5)\\times 24\\times' + nz(q.t, 2) + ' = \\hl{' + fmt(r.W1, 1) + '\\unit{kN}}', 'κορμός'],
+          ['W_2 = (' + nz(r.b0, 2) + ' + L)\\,γ_c\\,0.5 = ' + poly([[r.c2, 'L', 2], [r.c20, '', 2]]), 'πέλμα'],
+          ['W_3 = (H − 0.5)\\,γ\\,L = ' + fmt(r.c3, 1) + '\\,L', 'επίχωση πάνω από το πέλμα']]);
+    } },
+    { title: 'Συντελεστής ενεργητικών ωθήσεων', hl: ['Pa'], body: function (q, r) {
+      return eqs([['K_a = \\tan^2\\left(45° − \\frac{φ}{2}\\right) = \\tan^2(' + nz(45 - q.phi / 2, 2) + '°) = \\hl{' + fmt(r.Ka, 3) + '}', 'Rankine, λείος τοίχος, οριζόντια επιφάνεια']]);
+    } },
+    { title: 'Ενεργητική τάση και ώθηση', hl: ['Pa'], body: function (q, r) {
+      return p('Τριγωνική κατανομή: μηδέν στην επιφάνεια, μέγιστη στη βάση. Η συνισταμένη ' + m('P_a') + ' στο ' + m('H/3') + ' από τη βάση.') +
+        eqs([['σ_a = K_a\\,γ\\,H = ' + fmt(r.Ka, 3) + '\\times' + nz(q.g, 1) + '\\times' + fmt(q.H, 1) + ' = \\hl{' + fmt(r.sa, 1) + '\\unit{kPa}}'],
+          ['P_a = \\frac{1}{2}\\,σ_a\\,H = \\frac{1}{2}\\times' + fmt(r.sa, 1) + '\\times' + fmt(q.H, 1) + ' = \\hl{' + fmt(r.Pa, 1) + '\\unit{kN/m}}', 'στο ύψος H/3 = ' + fmt(r.za, 3) + ' m']]);
+    } },
+    { title: 'Ροπές ως προς το σημείο Α', hl: ['W1', 'W2', 'W3', 'Pa', 'A'], body: function (q, r) {
+      return p('Οι μοχλοβραχίονες μετρώνται από το μπροστινό άκρο Α. Τα βάρη δίνουν ροπές ευστάθειας (+), η ' + m('P_a') + ' ροπή ανατροπής (−).') +
+        table(['Δύναμη', 'Τιμή (kN)', 'Μοχλοβραχίονας (m)', 'Ροπή ως προς Α (kNm)'], [
+          [m('W_1'), fmt(r.W1, 1), fmt(r.x1, 2), '+' + nz(r.M1, 2)],
+          [m('W_2'), m(poly([[r.c2, 'L', 2], [r.c20, '', 2]])), m('\\frac{' + nz(r.b0, 2) + ' + L}{2}'), m('+(' + poly([[r.m2a, 'L^2', 2], [r.m1a, 'L', 2], [r.m0a, '', 2]]) + ')')],
+          [m('W_3'), m(fmt(r.c3, 1) + 'L'), m(nz(r.b0, 2) + ' + \\frac{L}{2}'), m('+(' + poly([[r.m2b, 'L^2', 2, true], [r.m1b, 'L', 1, true]]) + ')')],
+          [m('P_a'), fmt(r.Pa, 1), fmt(r.za, 3), '−' + fmt(r.Ma, 1)]]) +
+        eqs([['ΣV = ' + poly([[r.v1, 'L', 1, true], [r.v0, '', 2]])], ['ΣM_A = ' + poly([[r.m2, 'L^2', 2, true], [r.m1, 'L', 2], [r.m0, '', 2]])]]);
+    } },
+    { title: 'Συνθήκη μηδενικής εκκεντρότητας → L', hl: ['SV', 'O', 'L', 'Bdim'], body: function (q, r) {
+      var h = p('Η συνισταμένη των κατακόρυφων δυνάμεων πρέπει να περνά από το μέσο της βάσης: ' + m('e = 0') + '. Η απόστασή της από το Α ισούται τότε με ' + m('B/2') + ':') +
+        eqs([['\\frac{ΣM_A}{ΣV} = \\frac{B}{2} = \\frac{' + nz(r.b0, 2) + ' + L}{2}\\;\\Rightarrow\\;(' + nz(r.b0, 2) + ' + L)\\,ΣV = 2\\,ΣM_A'],
+          ['(' + nz(r.b0, 2) + ' + L)(' + poly([[r.v1, 'L', 1, true], [r.v0, '', 2]]) + ') = 2\\,(' + poly([[r.m2, 'L^2', 2, true], [r.m1, 'L', 2], [r.m0, '', 2]]) + ')'],
+          [poly([[r.v1, 'L^2', 1, true], [r.lhs1, 'L', 2], [r.lhs0, '', 2]]) + ' = ' + poly([[r.v1, 'L^2', 1, true], [r.rhs1, 'L', 2], [r.rhs0, '', 2]]), 'οι όροι L² απαλείφονται, γραμμική εξίσωση']]);
+      // e(L) = (den·L − num) / (2ΣV): για L = 0 η συνισταμένη είναι μπροστά από το μέσο αν num > 0, και η πτέρνα την πηγαίνει προς τα πίσω μόνο αν den > 0
+      if (!r.ok) return h + eqs([[fmt(r.den, 1) + '\\,L = ' + fmt(r.num, 1) + '\\;\\Rightarrow\\;L = ' + fmt(r.L, 2) + '\\unit{m}']]) +
+        note('Δεν υπάρχει θετική λύση. ' + (r.num > 0 ?
+          'Η συνισταμένη περνά μπροστά από το μέσο της βάσης, και όσο μεγαλώνει η πτέρνα ' + m('L') + ' απομακρύνεται ακόμη περισσότερο από αυτό: το βάρος του κορμού βρίσκεται πολύ κοντά στο Α. Αυξήστε την προεξοχή εμπρός.' :
+          'Ακόμη και χωρίς πτέρνα η συνισταμένη περνά πίσω από το μέσο της βάσης, και η πτέρνα τη μετακινεί ακόμη πιο πίσω. Μειώστε την προεξοχή εμπρός ή αυξήστε το ύψος.'));
+      return h + eqs([[fmt(r.den, 1) + '\\,L = ' + fmt(r.num, 1) + '\\;\\Rightarrow\\;L = \\hl{' + fmt(r.Lr, 2) + '\\unit{m}},\\quad B = ' + fmt(r.B, 2) + '\\unit{m}']]) +
+        note('<b>Έλεγχος.</b> Με ' + m('L = ' + fmt(r.Lr, 2) + '\\unit{m}') + ': ' + m('ΣV = ' + fmt(r.SV, 1) + '\\unit{kN/m}') + ', ' + m('ΣM_A = ' + fmt(r.SM, 1) + '\\unit{kNm}') + ', ' +
+          m('ΣM_A/ΣV = ' + fmt(r.xbar, 2) + '\\unit{m}') + ' = ' + m('B/2') + '.');
+    } }
+  ],
+  result: function (q, r) {
+    if (!r.ok) return p('Δεν υπάρχει θετικό L για e = 0 με αυτά τα δεδομένα.');
+    return '<div class="big">' + m('L = ' + fmt(r.Lr, 2) + '\\unit{m}') + '</div>' + p('Με ' + m('L = ' + fmt(r.Lr, 2) + '\\unit{m}') + ' η συνισταμένη των φορτίων περνά από το μέσο της βάσης (πλάτος ' + m('B = ' + fmt(r.B, 2) + '\\unit{m}') + '), άρα η τάση εδάφους είναι ομοιόμορφη.');
+  }
+});
+
+/* ===================== Άσκηση 3 ===================== */
+EX.push({
+  id: 'w3', num: 3, group: GRP_W, source: 'Άσκηση 3 του τεύχους',
+  title: 'Τοίχος με σεισμική δύναμη: μήκος L, ασφάλεια ολίσθησης και διατμητικό κλειδί',
+  tags: ['Τοίχος ΩΣ', 'Ολίσθηση', 'Παθητικές ωθήσεις', 'Σεισμός'],
+  statement: p('Για τον τοίχο του σχήματος (ύψος 4 m, κορμός 0.5 m, πέλμα 0.5 m, προεξοχή εμπρός 0.7 m, αμμοχάλικο ' + m('φ = 36.5°,\\; γ = 18\\unit{kN/m³}') + ', σκυρόδεμα ' + m('γ_c = 24\\unit{kN/m³}') + ') να υπολογίσετε:') +
+    '<ol><li>Το μήκος ' + m('L') + ' ώστε η εκκεντρότητα στη βάση να είναι μηδενική, αγνοώντας το κλειδί και το σεισμικό φορτίο ' + m('E_x') + '.</li>' +
+    '<li>Τον συντελεστή ασφαλείας έναντι ολίσθησης επί του ενεργού πλάτους ' + m('B′') + ', με το σεισμικό φορτίο ' + m('E_x = 61.5\\unit{kN/m}') + ' (2 m πάνω από τη βάση) και τη ροπή που προκαλεί. Χωρίς κλειδί.</li>' +
+    '<li>Το ύψος ' + m('h') + ' του διατμητικού κλειδιού ώστε ' + m('FS_{ολ} = 2') + '.</li></ol>' +
+    p('Έδαφος θεμελίωσης: αστράγγιστη διατμητική αντοχή ' + m('c_u = 40\\unit{kPa}') + ' (' + m('φ_u = 0') + ').'),
+  givens: [
+    { key: 'H', label: 'Ύψος τοίχου H', unit: 'm', value: 4.0, min: 3, max: 7, step: 0.1, dec: 1 },
+    { key: 'phi', label: 'Γωνία τριβής επίχωσης φ', unit: '°', value: 36.5, min: 28, max: 42, step: 0.5, dec: 1 },
+    { key: 'g', label: 'Ειδικό βάρος εδάφους γ', unit: 'kN/m³', value: 18, min: 15, max: 22, step: 0.5, dec: 1 },
+    { key: 'Ex', label: 'Σεισμική δύναμη Eₓ', unit: 'kN/m', value: 61.5, min: 0, max: 150, step: 0.5, dec: 1 },
+    { key: 'zE', label: 'Ύψος εφαρμογής της Eₓ', unit: 'm', value: 2.0, min: 0.5, max: 4, step: 0.1, dec: 1 },
+    { key: 'cu', label: 'Αντοχή εδάφους θεμελίωσης c<sub>u</sub>', unit: 'kPa', value: 40, min: 10, max: 120, step: 1, dec: 0 },
+    { key: 'FSr', label: 'Απαιτούμενος FS ολίσθησης', unit: '', value: 2.0, min: 1.2, max: 3, step: 0.1, dec: 1 }
+  ],
+  compute: function (q) {
+    var tb = 0.5, t = 0.5, a = 0.7, b0 = rd(a + t, 2), zE = Math.min(q.zE, q.H);
+    var W1 = rd((q.H - tb) * GC * t, 1), x1 = rd(a + t / 2, 2), M1 = rd(W1 * x1, 1);
+    var c2 = rd(GC * tb, 2), c3 = rd((q.H - tb) * q.g, 1);           // W2 = c2 (b0 + L), W3 = c3 L
+    var Ka = rd(GEO.Ka(q.phi), 3), sa = rd(q.g * q.H * Ka, 1), Pa = rd(0.5 * sa * q.H, 1), za = rd(q.H / 3, 3), Ma = rd(Pa * za, 1);
+    // (α) ΣV = v1 L + v0, ΣM_A = m2 L² + m1 L + m0
+    var w2b = rd(c2 / 2, 2), m1W3 = rd(c3 * b0, 2), m2W3 = rd(c3 / 2, 2);
+    var v1 = rd(c2 + c3, 2), v0 = rd(c2 * b0 + W1, 2);
+    var m2 = rd(w2b + m2W3, 2), m1 = rd(w2b * 2 * b0 + m1W3, 2), m0 = rd(M1 + w2b * b0 * b0 - Ma, 2);
+    var lhs1 = rd(v1 * b0 + v0, 2), lhs0 = rd(b0 * v0, 2), rhs1 = rd(2 * m1, 2), rhs0 = rd(2 * m0, 2);
+    var den = rd(rhs1 - lhs1, 2), num = rd(lhs0 - rhs0, 2), L = num / den, okL = isFinite(L) && L > 0.05;
+    var Lx = okL ? rd(L, 2) : 0.1, Ls = okL ? Math.max(0.1, rd(L, 1)) : 0.1, B = rd(b0 + Ls, 2);
+    var SV = rd(v1 * Ls + v0, 1), SM = rd(m2 * Ls * Ls + m1 * Ls + m0, 1);
+    // (β) εκκεντρότητα με την Eₓ
+    var MEx = rd(q.Ex * zE, 1), xbar = rd((SM - MEx) / SV, 3), e0 = rd(xbar - B / 2, 2), Bp = rd(B - 2 * Math.abs(e0), 2), inside = Bp > 0.05;
+    var R = rd(q.cu * Bp, 1), Fx = rd(Pa + q.Ex, 1), FS = inside ? rd(R / Fx, 2) : 0;
+    // (γ) κλειδί
+    var sv = inside ? rd(SV / Bp, 1) : 0, spA = rd(sv + 2 * q.cu, 1), sp2 = rd(2 * spA, 1);
+    var cA = rd(q.g / 2, 2), cC = rd(R - q.FSr * Fx, 1), need = inside && cC < 0;
+    var hx = need ? (-spA + Math.sqrt(spA * spA - 4 * cA * cC)) / (2 * cA) : 0, hk = rd(hx, 2), Pp = need ? rd(-cC, 1) : 0, spB = rd(spA + q.g * hk, 1);
+    return { tb: tb, t: t, a: a, b0: b0, zE: zE, W1: W1, x1: x1, M1: M1, c2: c2, c3: c3, Ka: Ka, sa: sa, Pa: Pa, za: za, Ma: Ma, w2b: w2b, m1W3: m1W3, m2W3: m2W3,
+      v1: v1, v0: v0, m2: m2, m1: m1, m0: m0, lhs1: lhs1, lhs0: lhs0, rhs1: rhs1, rhs0: rhs0, den: den, num: num, L: L, okL: okL, Lx: Lx, Ls: Ls, B: B, SV: SV, SM: SM,
+      MEx: MEx, xbar: xbar, e0: e0, Bp: Bp, inside: inside, R: R, Fx: Fx, FS: FS, sv: sv, spA: spA, sp2: sp2, cA: cA, cC: cC, need: need, hk: hk, Pp: Pp, spB: spB };
+  },
+  figure: function (q, r, step) {
+    var B = r.B, tb = r.tb, H = q.H, all = step < 0, kx0 = rd(0.7 * B, 2);
+    var showKey = (all || step >= 5) && r.need, showBp = (all || step >= 3) && r.inside;
+    var bp = r.e0 <= 0 ? { x0: 0, x1: r.Bp } : { x0: B - r.Bp, x1: B };
+    return wallFig({
+      H: H, tb: tb, t: r.t, a: r.a, B: B, foundType: 'clay', aria: 'Τοίχος ΩΣ με σεισμική δύναμη, ενεργό πλάτος B′ και διατμητικό κλειδί',
+      Lab: { H: 'H = ' + fmt(H, 1) + ' m', L: 'L = ' + fmt(r.Ls, 2) + ' m', Ls: 'L', B: 'B = ' + nz(r.b0, 2) + ' + L = ' + fmt(B, 2) + ' m' },
+      fill: 'Αμμοχάλικο: φ = ' + nz(q.phi, 1) + '°, γ = ' + nz(q.g, 1) + ' kN/m³', found: 'Άργιλος: ' + tsub('c', 'u') + ' = ' + nz(q.cu, 0) + ' kPa, ' + tsub('φ', 'u') + ' = 0',
+      sa: r.sa, Pa: tsub('P', 'a') + ' (H/3)', Ex: q.Ex > 0 ? { z: r.zE, lbl: tsub('E', 'x') + ' = ' + fmt(q.Ex, 1) + ' kN/m' } : null,
+      W: [{ k: 'W1', x: r.a + r.t / 2, y0: tb + 0.8 * (H - tb), y1: tb + 0.45 * (H - tb), lbl: wlab(1), side: 'left' },
+        { k: 'W3', x: r.b0 + r.Ls / 2, y0: tb + 0.8 * (H - tb), y1: tb + 0.45 * (H - tb), lbl: wlab(3), xmax: B },
+        { k: 'W2', x: 0.42 * B, y0: tb / 2, y1: -0.5, lbl: wlab(2) }],
+      key: showKey ? { x0: kx0, x1: rd(kx0 + 0.3, 2), h: r.hk, lbl: 'h = ' + fmt(r.hk, 2) + ' m' } : null,
+      Pp: showKey ? { h: r.hk, sA: r.spA, sB: r.spB } : null,
+      Bp: showBp ? { x0: bp.x0, x1: bp.x1, lbl: 'B′ = B − 2|e| = ' + fmt(r.Bp, 2) + ' m' } : null,
+      SV: step === 2 ? { x: B / 2, lbl: 'ΣV (e = 0)' } : (step >= 3 && r.inside ? { x: r.xbar, lbl: 'ΣV' } : null)
+    });
+  },
+  figcap: 'Η σεισμική δύναμη E<sub>x</sub> δρα στο ύψος που ορίζει ο δρομέας (στο τεύχος 2 m πάνω από τη βάση). Η παθητική αντίσταση P<sub>p</sub> κινητοποιείται μπροστά από το κλειδί (από το Α ως το Β).',
+  quick: function (q, r) {
+    return dl([[m('K_a'), fmt(r.Ka, 3)], [m('P_a'), fmt(r.Pa, 1) + ' kN/m'], [m('L'), r.okL ? fmt(r.Lx, 2) + ' ≈ <b>' + fmt(r.Ls, 1) + ' m</b>' : '–'],
+      [m('B′'), r.inside ? fmt(r.Bp, 2) + ' m' : 'ανατροπή'], [m('FS_{ολ}') + ' (χωρίς κλειδί)', r.inside ? '<b>' + fmt(r.FS, 2) + '</b>' : '–'],
+      [m('h') + ' κλειδιού', r.inside ? (r.need ? '<b>' + fmt(r.hk, 2) + ' m</b>' : 'δεν χρειάζεται') : '–']]);
+  },
+  steps: [
+    { title: 'Κατακόρυφες δυνάμεις', hl: ['W1', 'W2', 'W3', 'wall'], body: function (q, r) {
+      return eqs([['W_1 = (H − 0.5)\\,γ_c\\,0.5 = ' + fmt(q.H - 0.5, 1) + '\\times 24\\times 0.5 = \\hl{' + fmt(r.W1, 1) + '\\unit{kN}}', 'κορμός, μοχλοβραχίονας από Α: 0.7 + 0.25 = ' + fmt(r.x1, 2) + ' m'],
+        ['W_2 = (' + nz(r.b0, 2) + ' + L)\\,γ_c\\,0.5 = ' + nz(r.c2, 2) + '\\,(' + nz(r.b0, 2) + ' + L)', 'πέλμα'],
+        ['W_3 = (H − 0.5)\\,γ\\,L = ' + fmt(r.c3, 1) + '\\,L', 'επίχωση']]);
+    } },
+    { title: 'Ενεργητικές ωθήσεις', hl: ['Pa'], body: function (q, r) {
+      return eqs([['K_a = \\tan^2(45° − φ/2) = \\tan^2(' + nz(45 - q.phi / 2, 2) + '°) = \\hl{' + fmt(r.Ka, 3) + '}'],
+        ['σ_a = γ\\,H\\,K_a = ' + nz(q.g, 1) + '\\times' + fmt(q.H, 1) + '\\times' + fmt(r.Ka, 3) + ' = ' + fmt(r.sa, 1) + '\\unit{kPa}'],
+        ['P_a = \\frac{1}{2}\\,σ_a\\,H = \\hl{' + fmt(r.Pa, 1) + '\\unit{kN/m}}', 'στο H/3 = ' + fmt(r.za, 3) + ' m → M = ' + fmt(r.Ma, 1) + ' kNm']]);
+    } },
+    { title: '(α) Ροπές ως προς Α και μήκος L για e = 0', hl: ['W1', 'W2', 'W3', 'Pa', 'A', 'SV', 'L'], body: function (q, r) {
+      var h = p('Χωρίς ' + m('E_x') + ' και χωρίς κλειδί: η συνισταμένη να περνά από το μέσο της βάσης.') +
+        table(['Δύναμη', 'kN', 'Μοχλοβραχίονας (m)', 'Ροπή ως προς Α (kNm)'], [
+          [m('W_1'), fmt(r.W1, 1), fmt(r.x1, 2), sgnM(r.M1, 1)],
+          [m('W_2'), m(nz(r.c2, 2) + '(' + nz(r.b0, 2) + ' + L)'), m('\\frac{' + nz(r.b0, 2) + ' + L}{2}'), m('+' + nz(r.w2b, 2) + '(' + nz(r.b0, 2) + ' + L)^2')],
+          [m('W_3'), m(fmt(r.c3, 1) + 'L'), m(nz(r.b0, 2) + ' + \\frac{L}{2}'), m('+(' + poly([[r.m1W3, 'L', 2], [r.m2W3, 'L^2', 2]]) + ')')],
+          [m('P_a'), fmt(r.Pa, 1), fmt(r.za, 3), '−' + fmt(r.Ma, 1)]]) +
+        eqs([['ΣV = ' + poly([[r.v1, 'L', 1, true], [r.v0, '', 2]]) + ',\\quad ΣM_A = ' + poly([[r.m2, 'L^2', 2, true], [r.m1, 'L', 1, true], [r.m0, '', 2]])],
+          ['\\frac{ΣM_A}{ΣV} = \\frac{B}{2} = \\frac{' + nz(r.b0, 2) + ' + L}{2}\\;\\Rightarrow\\;' + poly([[r.v1, 'L^2', 1, true], [r.lhs1, 'L', 2], [r.lhs0, '', 2]]) + ' = ' + poly([[r.v1, 'L^2', 1, true], [r.rhs1, 'L', 2], [r.rhs0, '', 2]])]]);
+      if (!r.okL) return h + note('Δεν υπάρχει θετική λύση για e = 0 με αυτά τα δεδομένα.');
+      return h + eqs([[fmt(r.den, 1) + '\\,L = ' + fmt(r.num, 1) + '\\;\\Rightarrow\\;L = ' + fmt(r.Lx, 2) + ' \\approx \\hl{' + fmt(r.Ls, 1) + '\\unit{m}},\\quad B = \\hl{' + fmt(r.B, 1) + '\\unit{m}}'],
+        ['ΣV = ' + fmt(r.SV, 1) + '\\unit{kN},\\quad ΣM_A = ' + fmt(r.SM, 1) + '\\unit{kNm}', 'με το επιλεγμένο L']]);
+    } },
+    { title: '(β) Εκκεντρότητα με το σεισμικό φορτίο → ενεργό πλάτος B′', hl: ['Ex', 'SV', 'Bp'], body: function (q, r) {
+      var h = p('Η ροπή της ' + m('E_x') + ' μετακινεί τη συνισταμένη προς το Α. Το ενεργό πλάτος ' + m('B′ = B − 2|e|') + ' μεταφέρει τα φορτία.') +
+        eqs([['M_{Ex} = E_x\\cdot' + fmt(r.zE, 1) + ' = ' + fmt(q.Ex, 1) + '\\times' + fmt(r.zE, 1) + ' = ' + fmt(r.MEx, 1) + '\\unit{kNm}', 'ανατρεπτική'],
+          ['\\xbar = \\frac{ΣM_A − M_{Ex}}{ΣV} = \\frac{' + fmt(r.SM, 1) + ' − ' + fmt(r.MEx, 1) + '}{' + fmt(r.SV, 1) + '} = ' + fmt(r.xbar, 3) + '\\unit{m}'],
+          ['e_0 = \\xbar − \\frac{B}{2} = ' + fmt(r.xbar, 3) + ' − ' + fmt(r.B / 2, 2) + ' = ' + fmt(r.e0, 2) + '\\unit{m}']]);
+      if (!r.inside) return h + note('Η συνισταμένη βγαίνει έξω από τη βάση (ή στο άκρο της): ο τοίχος <b>ανατρέπεται</b>. Μειώστε την ' + m('E_x') + ' ή το ύψος εφαρμογής της.');
+      return h + eqs([['B′ = B − 2|e_0| = ' + fmt(r.B, 1) + ' − ' + fmt(2 * Math.abs(r.e0), 2) + ' = \\hl{' + fmt(r.Bp, 2) + '\\unit{m}}']]);
+    } },
+    { title: '(β) Συντελεστής ασφαλείας έναντι ολίσθησης', hl: ['Pa', 'Ex', 'Bp'], body: function (q, r) {
+      if (!r.inside) return note('Ο τοίχος ανατρέπεται: ο έλεγχος ολίσθησης δεν έχει νόημα.');
+      return eqs([['R = c_u\\,B′ = ' + nz(q.cu, 0) + '\\times' + fmt(r.Bp, 2) + ' = \\hl{' + fmt(r.R, 1) + '\\unit{kN/m}}', 'αστράγγιστη αντίσταση στη βάση'],
+        ['ΣF_x = P_a + E_x = ' + fmt(r.Pa, 1) + ' + ' + fmt(q.Ex, 1) + ' = ' + fmt(r.Fx, 1) + '\\unit{kN/m}'],
+        ['FS_{ολ} = \\frac{R}{ΣF_x} = \\frac{' + fmt(r.R, 1) + '}{' + fmt(r.Fx, 1) + '} = \\hl{' + fmt(r.FS, 2) + '}' + (r.FS < 1 ? ' < 1 \\to \\text{ολισθαίνει!}' : (r.FS < q.FSr ? ' < ' + fmt(q.FSr, 1) : ' \\ge ' + fmt(q.FSr, 1)))]]);
+    } },
+    { title: '(γ) Παθητικές τάσεις μπροστά από το κλειδί', hl: ['Pp', 'key'], body: function (q, r) {
+      if (!r.inside) return note('Ο τοίχος ανατρέπεται: το κλειδί δεν βοηθά.');
+      return p('Στο επίπεδο της βάσης (Α) η κατακόρυφη τάση είναι ' + m('ΣV/B′') + '. Με ' + m('φ = 0') + ' είναι ' + m('K_p = 1') + ' και η παθητική τάση αυξάνει κατά ' + m('2c_u') + '.') +
+        eqs([['K_p = \\tan^2(45° + 0/2) = 1', 'έδαφος θεμελίωσης: ' + m('φ_u = 0')],
+          ['σ_{vA} = \\frac{ΣV}{B′} = \\frac{' + fmt(r.SV, 1) + '}{' + fmt(r.Bp, 2) + '} = ' + fmt(r.sv, 1) + '\\unit{kPa},\\quad σ_{vB} = σ_{vA} + γh'],
+          ['σ_{pA} = σ_{vA}K_p + 2c_u\\sqrt{K_p} = ' + fmt(r.sv, 1) + ' + 2\\times' + nz(q.cu, 0) + ' = \\hl{' + fmt(r.spA, 1) + '\\unit{kPa}}'],
+          ['σ_{pB} = ' + fmt(r.spA, 1) + ' + ' + nz(q.g, 1) + 'h'],
+          ['P_p = \\frac{σ_{pA} + σ_{pB}}{2}\\,h = \\frac{' + fmt(r.sp2, 1) + ' + ' + nz(q.g, 1) + 'h}{2}\\,h']]);
+    } },
+    { title: '(γ) Ύψος κλειδιού για τον απαιτούμενο FS', hl: ['Pp', 'key'], body: function (q, r) {
+      if (!r.inside) return note('Ο τοίχος ανατρέπεται: το κλειδί δεν βοηθά.');
+      var h = eqs([['FS = \\frac{c_u B′ + P_p}{ΣF_x} = \\frac{' + fmt(r.R, 1) + ' + \\frac{' + fmt(r.sp2, 1) + ' + ' + nz(q.g, 1) + 'h}{2}\\,h}{' + fmt(r.Fx, 1) + '} = ' + fmt(q.FSr, 1)]]);
+      if (!r.need) return h + note('Χωρίς κλειδί ήδη ' + m('FS_{ολ} = ' + fmt(r.FS, 2) + ' \\ge ' + fmt(q.FSr, 1)) + ': <b>δεν χρειάζεται κλειδί</b>.');
+      return h + eqs([['\\Rightarrow\\;' + poly([[r.cA, 'h^2', 2], [r.spA, 'h', 1, true], [r.cC, '', 1, true]]) + ' = 0\\;\\Rightarrow\\;h = \\hl{' + fmt(r.hk, 2) + '\\unit{m}}', m('P_p = ' + fmt(r.Pp, 1) + '\\unit{kN/m}')]]);
+    } }
+  ],
+  result: function (q, r) {
+    if (!r.inside) return '<div class="big">' + m('L \\approx ' + fmt(r.Ls, 1) + '\\unit{m}') + '</div>' + p('Με το σεισμικό φορτίο η συνισταμένη βγαίνει έξω από τη βάση: ο τοίχος ανατρέπεται.');
+    return '<div class="big">' + m('L \\approx ' + fmt(r.Ls, 1) + '\\unit{m},\\quad FS_{ολ} = ' + fmt(r.FS, 2) + ',\\quad h ' + (r.need ? '\\approx ' + fmt(r.hk, 2) + '\\unit{m}' : '= 0')) + '</div>' +
+      p(r.need ? (r.FS < 1 ? 'Χωρίς κλειδί ο τοίχος ολισθαίνει υπό το σεισμικό φορτίο. ' : 'Χωρίς κλειδί ο συντελεστής ασφαλείας είναι μικρότερος από τον απαιτούμενο. ') +
+        'Κλειδί ύψους ' + fmt(r.hk, 2) + ' m κινητοποιεί παθητική αντίσταση ' + fmt(r.Pp, 0) + ' kN/m και δίνει ' + m('FS = ' + fmt(q.FSr, 1)) + '.' : 'Ο απαιτούμενος συντελεστής ασφαλείας επιτυγχάνεται χωρίς κλειδί.');
+  }
+});
+
+/* ===================== Άσκηση 5 ===================== */
+EX.push({
+  id: 'w5', num: 5, group: GRP_W, source: 'Άσκηση 5 του τεύχους',
+  title: 'Μέγιστο ύψος τοίχου με επιφόρτιση ώστε να μην ανατρέπεται',
+  tags: ['Τοίχος ΩΣ', 'Ανατροπή', 'Επιφόρτιση'],
+  statement: p('Για τον τοίχο αντιστήριξης ΩΣ του σχήματος να υπολογίσετε το μέγιστο ύψος ' + m('H') + ' ώστε να μην ανατρέπεται. Επιφόρτιση ' + m('q = 30\\unit{kPa}') + ' στην επίχωση. Αμμοχάλικο ' + m('φ = 32°,\\; γ = 17\\unit{kN/m³}') + ', σκυρόδεμα ' + m('γ_c = 24\\unit{kN/m³}') + '. Πέλμα: 1.0 m εμπρός, κορμός 0.5 m, 1.5 m πίσω, πάχος 0.5 m.') +
+    p('<b>Παραδοχές:</b> ο τοίχος θεωρείται λείος· λαμβάνεται μόνο η δυσμενής επίπτωση της επιφόρτισης.'),
+  givens: [
+    { key: 'q', label: 'Επιφόρτιση q', unit: 'kPa', value: 30, min: 0, max: 80, step: 1, dec: 0 },
+    { key: 'phi', label: 'Γωνία τριβής φ', unit: '°', value: 32, min: 25, max: 42, step: 0.5, dec: 1 },
+    { key: 'g', label: 'Ειδικό βάρος εδάφους γ', unit: 'kN/m³', value: 17, min: 14, max: 22, step: 0.5, dec: 1 },
+    { key: 'FS', label: 'Συντελεστής ασφαλείας ανατροπής', unit: '', value: 1.0, min: 1, max: 3, step: 0.1, dec: 1 },
+    { key: 'b', label: 'Πέλμα πίσω (πτέρνα)', unit: 'm', value: 1.5, min: 0.5, max: 3.5, step: 0.1, dec: 1 },
+    { key: 'a', label: 'Πέλμα εμπρός (πόδι)', unit: 'm', value: 1.0, min: 0, max: 2.5, step: 0.1, dec: 1 }
+  ],
+  compute: function (q) {
+    var t = 0.5, tb = 0.5, B = rd(q.a + t + q.b, 2);
+    var W1 = rd(B * GC * tb, 1), x1 = rd(B / 2, 2), M1 = rd(W1 * x1, 1);
+    var w2H = rd(GC * t, 2), w20 = rd(w2H * tb, 2), x2 = rd(q.a + t / 2, 2);        // W2 = w2H H − w20
+    var w3H = rd(q.g * q.b, 2), w30 = rd(w3H * tb, 2), x3 = rd(q.a + t + q.b / 2, 2); // W3 = w3H H − w30
+    var m2H = rd(w2H * x2, 2), m20 = rd(w20 * x2, 2), m3H = rd(w3H * x3, 2), m30 = rd(w30 * x3, 2);
+    var MsH = rd(m2H + m3H, 2), Mneg = rd(m20 + m30, 2), Ms0 = rd(M1 - Mneg, 2);  // M_ευστ = M1 + MsH H − Mneg
+    var Ka = rd(GEO.Ka(q.phi), 3), cPa = rd(0.5 * Ka * q.g, 2), cMa = rd(cPa / 3, 3), cPq = rd(Ka * q.q, 2), cMq = rd(cPq / 2, 2);
+    var f = function (H) { return q.FS * (cMa * H * H * H + cMq * H * H) - (MsH * H + Ms0); };
+    var H = solve(f, 0.6, 40, 1e-9), Hr = rd(H, 2);
+    var Mst = rd(MsH * Hr + Ms0, 0), Mov = rd(cMa * Hr * Hr * Hr + cMq * Hr * Hr, 0), Pa = rd(cPa * Hr * Hr, 1), Pq = rd(cPq * Hr, 1);
+    var Vq = rd(q.q * q.b, 1), Mq = rd(Vq * x3, 1);
+    var Hq = solve(function (H) { return f(H) - Mq; }, 0.6, 40, 1e-9);
+    return { t: t, tb: tb, B: B, W1: W1, x1: x1, M1: M1, w2H: w2H, w20: w20, x2: x2, w3H: w3H, w30: w30, x3: x3, m2H: m2H, m20: m20, m3H: m3H, m30: m30, MsH: MsH, Mneg: Mneg, Ms0: Ms0,
+      Ka: Ka, cPa: cPa, cMa: cMa, cPq: cPq, cMq: cMq, H: H, Hr: Hr, Mst: Mst, Mov: Mov, Pa: Pa, Pq: Pq, Vq: Vq, Mq: Mq, Hq: Hq };
+  },
+  figure: function (q, r) {
+    var H = isFinite(r.Hr) ? Math.max(r.Hr, 1.5) : 6, tb = r.tb, B = r.B;
+    return wallFig({
+      H: H, tb: tb, t: r.t, a: q.a, B: B, aria: 'Τοίχος ΩΣ με επιφόρτιση, ενεργητική ώθηση εδάφους και ώθηση επιφόρτισης',
+      Lab: { H: 'H = ' + fmt(H, 2) + ' m', L: nz(q.b, 1), B: 'B = ' + fmt(B, 1) + ' m' },
+      fill: 'Αμμοχάλικο: φ = ' + nz(q.phi, 1) + '°, γ = ' + nz(q.g, 1) + ' kN/m³', q: q.q > 0 ? 'q = ' + nz(q.q, 0) + ' kPa' : null,
+      sa: rd(r.Ka * q.g * H, 1), sq: q.q > 0 ? rd(r.Ka * q.q, 1) : 0, Pa: tsub('P', 'a') + ' (H/3)', Pq: tsub('P', 'q') + ' (H/2)',
+      W: [{ k: 'W2', x: q.a + r.t / 2, y0: tb + 0.9 * (H - tb), y1: tb + 0.62 * (H - tb), lbl: wlab(2), side: 'left' },
+        { k: 'W3', x: q.a + r.t + q.b / 2, y0: tb + 0.9 * (H - tb), y1: tb + 0.62 * (H - tb), lbl: wlab(3), xmax: B },
+        { k: 'W1', x: B / 2 + 0.15 * B, y0: tb / 2, y1: -0.85, lbl: wlab(1) }],
+      O: true
+    });
+  },
+  figcap: 'Δύο ανατρεπτικές ωθήσεις: τριγωνική από το έδαφος (P<sub>a</sub> στο H/3) και ορθογωνική από την επιφόρτιση (P<sub>q</sub> στο H/2). Το βάρος της επιφόρτισης πάνω στο πέλμα αγνοείται (ευνοϊκό).',
+  quick: function (q, r) {
+    return dl([[m('K_a'), fmt(r.Ka, 3)], [m('P_a'), fmt(r.Pa, 1) + ' kN/m'], [m('P_q'), fmt(r.Pq, 1) + ' kN/m'],
+      [m('M_{ευστ}') + ' / ' + m('M_{ανατρ}'), fmt(r.Mst, 0) + ' / ' + fmt(r.Mov, 0) + ' kNm'], [m('H_{max}'), '<b>' + fmt(r.Hr, 2) + ' m</b>']]);
+  },
+  steps: [
+    { title: 'Βάρη συναρτήσει του H', hl: ['W1', 'W2', 'W3', 'wall'], body: function (q, r) {
+      return eqs([['W_1 = B\\,γ_c\\,0.5 = ' + fmt(r.B, 1) + '\\times 24\\times 0.5 = \\hl{' + nz(r.W1, 1) + '\\unit{kN}}', 'πέλμα, μοχλοβραχίονας ' + fmt(r.x1, 2) + ' m'],
+        ['W_2 = (H − 0.5)\\,γ_c\\,0.5 = ' + poly([[r.w2H, 'H', 2], [-r.w20, '', 2]]), 'κορμός, μοχλοβραχίονας ' + fmt(r.x2, 2) + ' m'],
+        ['W_3 = (H − 0.5)\\,γ\\,' + nz(q.b, 2) + ' = ' + poly([[r.w3H, 'H', 2], [-r.w30, '', 2]]), 'επίχωση, μοχλοβραχίονας ' + fmt(r.x3, 2) + ' m']]);
+    } },
+    { title: 'Ωθήσεις εδάφους και επιφόρτισης', hl: ['Pa', 'Pq', 'q'], body: function (q, r) {
+      return eqs([['K_a = \\tan^2(45° − φ/2) = \\tan^2(' + nz(45 - q.phi / 2, 2) + '°) = \\hl{' + fmt(r.Ka, 3) + '}'],
+        ['P_a = \\frac{1}{2}\\,K_a\\,γ\\,H^2 = ' + fmt(r.cPa, 2) + '\\,H^2', 'στο H/3 → M = ' + fmt(r.cMa, 3) + ' H³'],
+        q.q > 0 ? ['P_q = K_a\\,q\\,H = ' + fmt(r.Ka, 3) + '\\times' + nz(q.q, 0) + '\\,H = ' + fmt(r.cPq, 2) + '\\,H', 'στο H/2 → M = ' + fmt(r.cMq, 2) + ' H²'] : ['P_q = 0', 'χωρίς επιφόρτιση']]);
+    } },
+    { title: 'Πίνακας ροπών ως προς το Α', hl: ['W1', 'W2', 'W3', 'Pa', 'Pq', 'A'], body: function (q, r) {
+      return table(['Δύναμη', 'Τιμή (kN)', 'Μοχλοβραχίονας (m)', 'Ροπή ως προς Α (kNm)'], [
+        [m('W_1'), nz(r.W1, 1), fmt(r.x1, 2), sgnM(r.M1, 1)],
+        [m('W_2'), m(poly([[r.w2H, 'H', 2], [-r.w20, '', 2]])), fmt(r.x2, 2), m('+(' + poly([[r.m2H, 'H', 1, true], [-r.m20, '', 2]]) + ')')],
+        [m('W_3'), m(poly([[r.w3H, 'H', 2], [-r.w30, '', 2]])), fmt(r.x3, 2), m('+(' + poly([[r.m3H, 'H', 2], [-r.m30, '', 2]]) + ')')],
+        [m('P_a'), m(fmt(r.cPa, 2) + 'H^2'), m('H/3'), m('−' + fmt(r.cMa, 3) + 'H^3')],
+        q.q > 0 ? [m('P_q'), m(fmt(r.cPq, 2) + 'H'), m('H/2'), m('−' + fmt(r.cMq, 2) + 'H^2')] : [m('P_q'), '0', m('H/2'), '0']]);
+    } },
+    { title: 'Δυσμενής περίπτωση επιφόρτισης', hl: ['q'], body: function (q, r) {
+      if (q.q <= 0) return p('Χωρίς επιφόρτιση (' + m('q = 0') + ') υπάρχει μόνο η ώθηση του εδάφους.');
+      return p('Η επιφόρτιση πάνω στο πέλμα θα έδινε πρόσθετο κατακόρυφο φορτίο και ροπή ευστάθειας: αγνοείται. Αν η επιφόρτιση εκτεινόταν και πάνω από το πέλμα θα έδινε ' +
+        m('V_q = q\\times' + nz(q.b, 2) + ' = ' + nz(r.Vq, 1) + '\\unit{kN}') + ' με ροπή ευστάθειας ' + m('M_q = V_q\\times' + fmt(r.x3, 2) + ' = ' + fmt(r.Mq, 1) + '\\unit{kNm}') +
+        '. Η δυσμενέστερη περίπτωση είναι χωρίς αυτό το φορτίο (μόνο η ώθηση ' + m('P_q') + ').') +
+        note('<b>Σημείωση.</b> Αν συμπεριληφθεί το ' + m('V_q') + ', το μέγιστο ύψος γίνεται ' + m('H \\approx ' + fmt(r.Hq, 1) + '\\unit{m}') + ' (μη συντηρητικό).');
+    } },
+    { title: function (q) { return 'Ισορροπία ροπών: FS = ' + fmt(q.FS, 1) + ' → H'; }, hl: ['W1', 'W2', 'W3', 'Pa', 'Pq'], body: function (q, r) {
+      var Mden = poly([[r.cMa, 'H^3', 3, true], [r.cMq, 'H^2', 2, true]]);
+      return eqs([['FS = \\frac{M_{ευστ}}{M_{ανατρ}} = \\frac{' + fmt(r.M1, 1) + ' + ' + fmt(r.MsH, 2) + 'H − ' + fmt(r.Mneg, 2) + '}{' + Mden + '} = ' + fmt(q.FS, 1)],
+        ['\\Rightarrow\\;H = \\hl{' + fmt(r.Hr, 2) + '\\unit{m}}', 'λύση με δοκιμές: ' + m('M_{ευστ} = ' + fmt(r.Mst, 0) + ',\\; ' + (q.FS === 1 ? 'M_{ανατρ} = ' : 'FS\\cdot M_{ανατρ} = ') + fmt(rd(q.FS * r.Mov, 0), 0) + '\\unit{kNm}')]]);
+    } }
+  ],
+  result: function (q, r) {
+    return '<div class="big">' + m('H_{max} \\approx ' + fmt(r.Hr, 2) + '\\unit{m}') + '</div>' +
+      p('Για μεγαλύτερο ύψος η ανατρεπτική ροπή των ωθήσεων (που αυξάνει με ' + m('H^3') + ') υπερβαίνει τη ροπή ευστάθειας των βαρών (που αυξάνει γραμμικά με ' + m('H') + ')' + (q.FS > 1 ? ' διαιρεμένη με ' + m('FS = ' + fmt(q.FS, 1)) : '') + '.');
+  }
+});
+
+/* ===================== ΤΥΠΟΛΟΓΙΟ ===================== */
+var SHEET = [
+  { title: 'Ωθήσεις Rankine (λείος τοίχος, οριζόντια επιφάνεια)', wide: true, html: eqs(['K_a = \\tan^2\\left(45° − \\frac{φ}{2}\\right),\\quad K_p = \\tan^2\\left(45° + \\frac{φ}{2}\\right)',
+    'σ_a(z) = K_a\\,σ_v(z) − 2c\\sqrt{K_a},\\quad σ_p(z) = K_p\\,σ_v(z) + 2c\\sqrt{K_p}',
+    'P_a = \\frac{1}{2}\\,K_a\\,γ\\,H^2\\;\\text{ στο } H/3', 'P_q = K_a\\,q\\,H\\;\\text{ στο } H/2\\quad(\\text{ομοιόμορφη επιφόρτιση } q)']) +
+    p('<span class="who">Λείος τοίχος: η ώθηση λαμβάνεται στο κατακόρυφο επίπεδο που περνά από το άκρο του πέλματος και το έδαφος πάνω από το πέλμα λογίζεται ως βάρος.</span>') },
+  { title: 'Συνισταμένη και εκκεντρότητα στη βάση', wide: true, html: eqs(['\\xbar = \\frac{ΣM_A}{ΣV}\\quad(\\text{ροπές όλων των δυνάμεων ως προς το άκρο Α})', 'e = \\xbar − \\frac{B}{2},\\qquad e = 0 \\Leftrightarrow \\frac{ΣM_A}{ΣV} = \\frac{B}{2}',
+    'B′ = B − 2|e|,\\quad σ = \\frac{ΣV}{B′}\\quad(\\text{Meyerhof})', 'σ_{max,min} = \\frac{ΣV}{B}\\left(1 \\pm \\frac{6|e|}{B}\\right)\\quad\\text{για } |e| \\le B/6']) +
+    p('<span class="who">Με e = 0 η τάση εδάφους κάτω από τη βάση είναι ομοιόμορφη.</span>') },
+  { title: 'Ολίσθηση και διατμητικό κλειδί', wide: true, html: eqs(['FS_{ολ} = \\frac{R + P_p}{ΣF_x},\\qquad R = c_u\\,B′\\;(\\text{αστράγγιστα})',
+    'φ_u = 0:\\; K_p = 1,\\quad σ_{pA} = σ_{vA} + 2c_u,\\quad σ_{pB} = σ_{pA} + γh', 'σ_{vA} = \\frac{ΣV}{B′},\\qquad P_p = \\frac{σ_{pA} + σ_{pB}}{2}\\,h']) +
+    p('<span class="who">Το κλειδί κατεβάζει την επιφάνεια ολίσθησης κατά h και κινητοποιεί παθητική αντίσταση από το Α ως το Β.</span>') },
+  { title: 'Ανατροπή', html: eqs(['FS_{αν} = \\frac{ΣM_{ευστ}}{ΣM_{ανατρ}}']) +
+    p('<span class="who">Ροπές ως προς το άκρο Α. Ευσταθούν τα βάρη (σκυρόδεμα, έδαφος πάνω από το πέλμα), ανατρέπουν οι οριζόντιες ωθήσεις. Ευνοϊκά φορτία που μπορεί να λείπουν (π.χ. επιφόρτιση πάνω από το πέλμα) αγνοούνται.</span>') },
+  { title: 'Μονάδες', html: p('Ανά τρέχον μέτρο τοίχου: δυνάμεις kN/m, ροπές kNm/m, τάσεις kPa. ' + m('γ_c = 24\\unit{kN/m³}') + '.') }
+];
+
+APP.init({ appName: 'Διαδραστικές Ασκήσεις · Τοίχοι αντιστήριξης', version: 'v1.0', desc: 'Οι ασκήσεις τοίχων αντιστήριξης του τεύχους φέρουσας ικανότητας', uni: 'Πανεπιστήμιο Πατρών · Τμήμα Πολιτικών Μηχανικών', title: 'Τοίχοι αντιστήριξης', subtitle: 'Θεμελιώσεις · Υποδειγματικές ασκήσεις', kicker: 'Τοίχοι αντιστήριξης', footer: 'Οι Ασκήσεις 1, 3 και 5 του τεύχους «Υποδειγματικές Ασκήσεις Φέρουσας Ικανότητας» (Δεκέμβριος 2026), με τα ίδια δεδομένα και τα ίδια βήματα λύσης.', exercises: EX, sheet: SHEET });
+
+</script>
+</head>
+<body></body>
+</html>

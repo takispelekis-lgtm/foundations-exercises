@@ -10,7 +10,8 @@ const engine = fs.readFileSync(path.join(src, 'engine.js'), 'utf8');
 // που την γράφει το ..\..\Bearing_exercises\din4017_ec7_src\build.js (node build.js εκεί).
 const apps = [
   { file: 'settlements.html', content: 'ex_settle.js', title: 'Καθιζήσεις', desc: 'Διαδραστικές ασκήσεις καθιζήσεων επιφανειακών θεμελιώσεων' },
-  { file: 'piles.html', content: 'ex_piles.js', title: 'Πάσσαλοι', desc: 'Διαδραστικά παραδείγματα πασσάλων υπό κατακόρυφη και πλευρική φόρτιση' }
+  { file: 'piles.html', content: 'ex_piles.js', title: 'Πάσσαλοι', desc: 'Διαδραστικά παραδείγματα πασσάλων υπό κατακόρυφη και πλευρική φόρτιση' },
+  { file: 'walls.html', content: 'ex_walls.js', title: 'Τοίχοι αντιστήριξης', desc: 'Οι ασκήσεις τοίχων αντιστήριξης (1, 3, 5) του τεύχους φέρουσας ικανότητας' }
 ];
 const fonts = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,600;1,400&family=Fira+Sans+Condensed:wght@600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">';
 for (const a of apps) {
