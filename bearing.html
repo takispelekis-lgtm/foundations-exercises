@@ -93,6 +93,9 @@ table.ld input:disabled{background:#f1f5f9;color:#cbd5e1}
 .vbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:8px}
 .vbar .tabs{width:auto}
 .vbar .tabs button{flex:none;padding:6px 14px;flex-direction:row}
+.vbar .tabs.sm button{padding:4px 10px;font-size:12px}
+.seg button.crit{color:#b91c1c;font-weight:600;background:#fee2e2}
+.seg button.crit.on{background:#dc2626;color:#fff;box-shadow:0 1px 3px rgba(127,29,29,.35)}
 .opts{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .opts .sep{width:1px;height:20px;background:var(--line)}
 .vbody{display:grid;grid-template-columns:1fr;gap:10px}
@@ -213,7 +216,7 @@ details.info li{margin-bottom:5px}
         <option value="DIN">DIN 4017:2006 + DIN 1054:2010 (DA2*)</option>
       </select>
     </label>
-    <label class="fld" id="wrapLC"><span>Φορτική Κατάσταση (Εθνικό Προσάρτημα)</span>
+    <label class="fld" id="wrapLC"><span>Συνδυασμός φορτίσεων (Εθνικό Προσάρτημα)</span>
       <select id="lc"><option value="1">LC 1 – μόνιμο έργο (συνήθης)</option><option value="2">LC 2 – προσωρινό έργο / στάδια κατασκευής</option><option value="3">LC 3 – ασυνήθης / τυχηματική</option><option value="4">LC 4 – σεισμική (γ = 1.0)</option></select>
     </label>
     <label class="fld" id="wrapFS"><span>Απαιτούμενος συντελεστής ασφαλείας FS<sub>απ</sub> (καθαρές τάσεις)</span><input type="number" id="FSreq" step="0.1" min="1"></label>
@@ -245,6 +248,7 @@ details.info li{margin-bottom:5px}
         <button data-v="2d">Τομή 2Δ</button><button data-v="3d">3Δ</button><button data-v="both">Και τα δύο</button>
       </div>
       <div class="opts" id="opt2d">
+        <div class="seg tabs sm" id="o2dir" title="Διεύθυνση της τομής 2Δ (ορθογωνικό / τετραγωνικό θεμέλιο)"><button data-v="B" title="Τομή κατά x (πλάτος B)">κατά B</button><button data-v="L" title="Τομή κατά y (μήκος L)">κατά L</button></div>
         <label class="chk"><input type="checkbox" id="o2mech" checked> Μηχανισμός αστοχίας</label>
         <label class="chk"><input type="checkbox" id="o2press" checked> Τάσεις επαφής (τραπέζιο / Meyerhof)</label>
         <button class="btn small" id="dlSvg" title="Λήψη της τομής ως SVG">⤓ SVG</button>
@@ -359,7 +363,7 @@ var BC = (function () {
     A: { label: 'BS-A (τυχηματική)', gG: 1.1, gQ: 1.1, gRv: 1.2, gRh: 1.1 }
   };
   /* Ελληνικό Εθνικό Προσάρτημα του ΕΛΟΤ ΕΝ 1997-1: DA-2* για επιφανειακές θεμελιώσεις (A1 + M1 + R2 στα αποτελέσματα των δράσεων).
-     Φορτικές Καταστάσεις LC 1–4 με τις αντιστοιχίες γF/γE και γR όπως τις παρουσιάζει το ΤΕΕ (Μ. Καββαδάς)· LC 1 = τιμές του Παραρτήματος A. */
+     Συνδυασμοί φορτίσεων LC 1–4 με τις αντιστοιχίες γF/γE και γR όπως τις παρουσιάζει το ΤΕΕ (Μ. Καββαδάς)· LC 1 = τιμές του Παραρτήματος A. */
   var GR_LC = {
     1: { label: 'LC 1 – μόνιμο έργο (μόνιμες και πρόσκαιρες καταστάσεις)', gG: 1.35, gQ: 1.5, gRv: 1.4, gRh: 1.1 },
     2: { label: 'LC 2 – προσωρινό έργο, ενδιάμεσα στάδια κατασκευής', gG: 1.2, gQ: 1.3, gRv: 1.3, gRh: 1.1 },
@@ -686,14 +690,19 @@ var BC = (function () {
      σ(ξ) = V/A + M·ξ/I (Navier) όταν όλη η βάση θλίβεται· αλλιώς τριγωνική με αποκόλληση (σ ≥ 0):
      σ = k(u − u0) για u > u0, με u0 και k από την ισορροπία ∫σ dA = V, ∫σ u dA = V·|e|.
      Ισχύει για ορθογώνιο / λωρίδα (πλάτος κάθετα στην τομή σταθερό) και κύκλο (πλάτος 2√(R² − ξ²)).
-     Μόνο η εκκεντρότητα στο επίπεδο της τομής· για διαξονική εκκεντρότητα είναι η κατανομή στη γραμμή ξ που περνά από το κέντρο. */
-  function contact(inp, r) {
+     Μόνο η εκκεντρότητα στο επίπεδο της τομής· για διαξονική εκκεντρότητα είναι η κατανομή στη γραμμή ξ που περνά από το κέντρο.
+     dir ('B' ή 'L', μόνο ορθογώνιο / τετράγωνο): τομή κατά B (e = ex) ή κατά L (e = ey)· αλλιώς κατά b′. */
+  function contact(inp, r, dir) {
     if (!r || !r.ok) return null;
-    var sh = inp.shape, B = +inp.B, L = sh === 'rect' ? +inp.L : B, psi = r.eff.psi, W, wf, across;
+    var sh = inp.shape, B = +inp.B, L = sh === 'rect' ? +inp.L : B, psi = r.eff.psi, W, wf, across, e = r.eff.eb;
     if (sh === 'circle') { var R = B / 2; W = B; wf = function (x) { return 2 * Math.sqrt(Math.max(0, R * R - x * x)); }; }
     else if (sh === 'strip') { W = B; across = 1; wf = function () { return 1; }; }
-    else { W = Math.abs(psi) < 1e-6 ? B : L; across = Math.abs(psi) < 1e-6 ? L : B; wf = function () { return across; }; }
-    var V = r.LR.V, e = r.eff.eb, n = 800, dx = W / n, xs = [], ws = [], A = 0, I = 0;
+    else {
+      var alongB = dir === 'B' || dir !== 'L' && Math.abs(psi) < 1e-6;
+      W = alongB ? B : L; across = alongB ? L : B; wf = function () { return across; };
+      if (dir === 'B' || dir === 'L') e = alongB ? r.ex : r.ey;
+    }
+    var V = r.LR.V, n = 800, dx = W / n, xs = [], ws = [], A = 0, I = 0;
     for (var i = 0; i < n; i++) { var x = -W / 2 + (i + 0.5) * dx, w = wf(x) * dx; xs.push(x); ws.push(w); }
     if (sh === 'circle') { A = Math.PI * W * W / 4; I = Math.PI * Math.pow(W / 2, 4) / 4; } else { A = across * W; I = across * W * W * W / 12; }   // ακριβή A, I
     var a = V / A, bb = V * e / I, sg = e >= 0 ? 1 : -1, out = { W: W, V: V, e: e, A: A, I: I, kern: I / (A * W / 2), across: across };
@@ -819,19 +828,28 @@ var V2D = (function () {
   function f(x, d) { return (+x).toFixed(d === undefined ? 2 : d); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
-  /* πλάτος του θεμελίου στην τομή και διεύθυνση της τομής */
-  function secInfo(inp, r) {
-    var sh = inp.shape, B = +inp.B, L = sh === 'rect' ? +inp.L : B, psi = r.eff ? r.eff.psi : 0;
-    var W = sh === 'rect' ? (Math.abs(psi) < 1e-6 ? B : L) : B;
-    var axis = sh === 'circle' ? (r.eff && r.eff.e > 0 ? 'κατά τη διεύθυνση της εκκεντρότητας (ψ = ' + f(psi / D2R, 0) + '°)' : 'κατά x (διάμετρος)') : (Math.abs(psi) < 1e-6 ? 'κατά x (πλάτος B)' : 'κατά y (μήκος L)');
-    return { W: W, axis: axis, psi: psi };
+  /* πλάτος του θεμελίου στην τομή και διεύθυνση της τομής.
+     want = 'B' / 'L': τομή κατά B ή κατά L (μόνο ορθογώνιο / τετράγωνο)· αλλιώς κατά b′ (διεύθυνση αστοχίας).
+     gov = η τομή είναι στη διεύθυνση αστοχίας (εκεί σχεδιάζεται ο μηχανισμός). */
+  function secInfo(inp, r, want) {
+    var sh = inp.shape, B = +inp.B, L = sh === 'rect' ? +inp.L : B, psi = r.eff ? r.eff.psi : 0, rl = sh === 'rect' || sh === 'square';
+    var gdir = rl && Math.abs(psi) >= 1e-6 ? 'L' : 'B', dir = rl && (want === 'B' || want === 'L') ? want : gdir;
+    var W = sh === 'circle' ? B : (dir === 'B' ? B : L);
+    var axis = sh === 'circle' ? (r.eff && r.eff.e > 0 ? 'κατά τη διεύθυνση της εκκεντρότητας (ψ = ' + f(psi / D2R, 0) + '°)' : 'κατά x (διάμετρος)') : (dir === 'B' ? 'κατά x (πλάτος B)' : 'κατά y (μήκος L)');
+    return { W: W, axis: axis, psi: psi, dir: dir, gdir: gdir, gov: dir === gdir, rl: rl };
   }
 
   function draw(inp, r, opt) {
     opt = opt || {};
     var VW = opt.w || 1000, VH = opt.h || 600, pr = r.pr || BC.profile(inp), D = +inp.D, t = Math.max(0.05, +inp.t || 0.5);
-    var si = secInfo(inp, r), W = si.W;
-    var okc = r.ok && r.avg, mech = okc ? r.avg.mech : null, eb = okc ? r.eff.eb : 0, b = okc ? r.eff.b : W, sg = okc ? (r.side || 1) : 1;
+    var si = secInfo(inp, r, opt.dir), W = si.W, gov = si.gov;
+    var okc = r.ok && r.avg, mech = okc && gov ? r.avg.mech : null, eb = 0, b = W, sg = 1, Hin = 0, Hout = 0;
+    if (okc && gov) { eb = r.eff.eb; b = r.eff.b; sg = r.side || 1; Hin = r.Hb; Hout = r.Ha; }
+    else if (okc) {   // τομή κάθετα στη διεύθυνση αστοχίας: εκκεντρότητα, H, ενεργό πλάτος της διεύθυνσης αυτής
+      var dB = si.dir === 'B';
+      eb = dB ? r.ex : r.ey; b = dB ? r.eff.Bp : r.eff.Lp; Hin = dB ? r.LR.HB : r.LR.HL; Hout = dB ? r.LR.HL : r.LR.HB;
+      sg = Math.abs(Hin) > 1e-9 ? Math.sign(Hin) : (Math.abs(eb) > 1e-9 ? Math.sign(eb) : 1);
+    }
     var X = function (fx) { return eb + sg * fx; };   // τοπικό f → ξ
     // όρια σχεδίου
     var xs = [-W / 2, W / 2], zmax = D + Math.max(1.2, 0.6 * W);
@@ -839,6 +857,8 @@ var V2D = (function () {
       var pts = mech.body.concat([mech.G]); if (mech.mir) pts.push(mech.mir.G);
       pts.forEach(function (p) { xs.push(X(p[0])); });
       zmax = Math.max(zmax, D + mech.ds + 0.6);
+    } else if (okc && !gov && opt.mech !== false) {   // ίδιο βάθος με την τομή αστοχίας και περιθώριο εδάφους στα πλάγια
+      zmax = Math.max(zmax, D + r.avg.mech.ds + 0.6); xs.push(-W / 2 - Math.max(1.5, 0.6 * W), W / 2 + Math.max(1.5, 0.6 * W));
     }
     var xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs), span = xmax - xmin;
     xmin -= 0.08 * span + 0.5; xmax += 0.08 * span + 0.5;
@@ -848,7 +868,7 @@ var V2D = (function () {
     var PX = function (x) { return x0 + (x - xmin) * s; }, PY = function (z) { return top + z * s; };
     var gx1 = PX(xmin), gx2 = PX(xmax), zBot = Math.min(zmax, (VH - bottom - top) / s);
     VH = Math.round(top + zBot * s + bottom + 6);
-    var ct = opt.press !== false && okc ? BC.contact(inp, r) : null, Hp = ct ? Math.max(30, Math.min(58, 0.3 * W * s)) : 0;
+    var ct = opt.press !== false && okc ? BC.contact(inp, r, si.rl ? si.dir : undefined) : null, Hp = ct ? Math.max(30, Math.min(58, 0.3 * W * s)) : 0;
     var h = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + VW + ' ' + VH + '" class="sec" font-family="Fira Sans, Segoe UI, Arial, sans-serif">';
     h += '<defs>' +
       '<pattern id="pg" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#000" opacity=".22"/><circle cx="6.5" cy="6" r=".9" fill="#000" opacity=".18"/></pattern>' +
@@ -858,7 +878,6 @@ var V2D = (function () {
       '<marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e07b00"/></marker>' +
       '<marker id="aK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>' +
       '<marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>' +
-      '<marker id="aM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6d28d9"/></marker>' +
       '<marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>' +
       '</defs>';
     h += '<rect x="0" y="0" width="' + VW + '" height="' + VH + '" fill="#fbfaf7"/>';
@@ -986,11 +1005,11 @@ var V2D = (function () {
       var e1 = PX(eb - b / 2), e2 = PX(eb + b / 2), yb2 = PY(D) + 5 + Hp;
       h += '<line x1="' + e1 + '" y1="' + (PY(D) + 1.5) + '" x2="' + e2 + '" y2="' + (PY(D) + 1.5) + '" stroke="#16a34a" stroke-width="5" stroke-linecap="butt"/>';
       h += '<line x1="' + e1 + '" y1="' + (yb2 + 9) + '" x2="' + e2 + '" y2="' + (yb2 + 9) + '" stroke="#15803d" stroke-width="1" marker-start="url(#aG)" marker-end="url(#aG)"/>';
-      h += '<text x="' + ((e1 + e2) / 2) + '" y="' + (yb2 + 24) + '" font-size="13" font-weight="700" fill="#15803d" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">b′ = ' + f(b) + ' m</text>';
+      h += '<text x="' + ((e1 + e2) / 2) + '" y="' + (yb2 + 24) + '" font-size="13" font-weight="700" fill="#15803d" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3.5">' + (gov ? 'b′' : si.dir + '′') + ' = ' + f(b) + ' m</text>';
     }
     // διαστάσεις θεμελίου
     h += '<line x1="' + fl + '" y1="' + (PY(0) - 52) + '" x2="' + fr + '" y2="' + (PY(0) - 52) + '" stroke="#334155" stroke-width="1" marker-start="url(#aK)" marker-end="url(#aK)"/>';
-    h += '<text x="' + (okc && eb > 0 ? (fl + PX(0)) / 2 : (fr + PX(0)) / 2) + '" y="' + (PY(0) - 57) + '" font-size="12.5" fill="#1f2937" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="3">' + (inp.shape === 'circle' ? 'Ø' : (Math.abs(si.psi) < 1e-6 || inp.shape !== 'rect' ? 'B' : 'L')) + ' = ' + f(W) + ' m</text>';
+    h += '<text x="' + (okc && eb > 0 ? (fl + PX(0)) / 2 : (fr + PX(0)) / 2) + '" y="' + (PY(0) - 57) + '" font-size="12.5" fill="#1f2937" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#fbfaf7" stroke-width="3">' + (inp.shape === 'circle' ? 'Ø' : si.dir) + ' = ' + f(W) + ' m</text>';
     if (D > 0) {
       var xdD = sg > 0 ? fl - ex - 24 : fr + ex + 24, xe = sg > 0 ? fl - ex : fr + ex;
       h += '<line x1="' + xdD + '" y1="' + PY(0) + '" x2="' + xdD + '" y2="' + PY(D) + '" stroke="#334155" stroke-width="1" marker-start="url(#aK)" marker-end="url(#aK)"/><line x1="' + (xdD - 5 * sg) + '" y1="' + PY(D) + '" x2="' + xe + '" y2="' + PY(D) + '" stroke="#334155" stroke-width=".6" stroke-dasharray="2 3"/>';
@@ -1003,23 +1022,27 @@ var V2D = (function () {
       h += '<line x1="' + pv + '" y1="' + vTop + '" x2="' + pv + '" y2="' + (yt - 2) + '" stroke="#c62828" stroke-width="3" marker-end="url(#aR)"/>';
       h += '<text x="' + (pv + 7) + '" y="' + (vTop + 10) + '" font-size="13" font-weight="700" fill="#c62828">V<tspan font-size="9" dy="3">' + lab + '</tspan><tspan dy="-3"> = ' + f(r.LR.V, 0) + (inp.shape === 'strip' ? ' kN/m' : ' kN') + '</tspan></text>';
       // ροπή στο επίπεδο της τομής: καμπύλο βέλος γύρω από το V, ίδια φορά με την εκκεντρότητα
-      var Msec = okc ? r.LR.V * eb : 0, Mout = okc && inp.shape !== 'strip' && inp.shape !== 'circle' ? r.LR.V * r.eff.ea : 0;
+      var Msec = okc ? r.LR.V * eb : 0, Mout = okc && si.rl ? r.LR.V * (si.dir === 'B' ? r.ey : r.ex) : 0;
       if (Math.abs(Msec) > 1e-6) {
-        var mR = 17, mcx = pv, mcy = PY(0) - 90, a1 = 205 * D2R, a2 = -25 * D2R, cw = Msec > 0;
-        var pA = [mcx + mR * Math.cos(cw ? a1 : a2), mcy - mR * Math.sin(cw ? a1 : a2)], pB = [mcx + mR * Math.cos(cw ? a2 : a1), mcy - mR * Math.sin(cw ? a2 : a1)];
-        h += '<path d="M' + pA[0].toFixed(1) + ',' + pA[1].toFixed(1) + ' A' + mR + ',' + mR + ' 0 1 ' + (cw ? 1 : 0) + ' ' + pB[0].toFixed(1) + ',' + pB[1].toFixed(1) + '" fill="none" stroke="#6d28d9" stroke-width="2.6" marker-end="url(#aM)"/>';
-        h += '<text x="' + (mcx + (cw ? 1 : -1) * (mR + 8)) + '" y="' + (mcy + 2) + '" font-size="13" font-weight="700" fill="#6d28d9" text-anchor="' + (cw ? 'start' : 'end') + '" paint-order="stroke" stroke="#fbfaf7" stroke-width="3">M = ' + f(Math.abs(Msec), 0) + (inp.shape === 'strip' ? ' kNm/m' : ' kNm') + '</text>';
+        // τόξο πάνω από το κέντρο· η αιχμή κάθεται πάνω στο τόξο (βάση και κορυφή στον κύκλο), ώστε να δείχνει καθαρά τη φορά
+        var mR = 18, mcx = pv, mcy = PY(0) - 90, cw = Msec > 0, sd = cw ? -1 : 1, hL = 11, hW = 9;
+        var aS = (cw ? 205 : -25) * D2R, aE = (cw ? -25 : 205) * D2R, aB = aE - sd * hL / mR;
+        var Pm = function (a) { return [mcx + mR * Math.cos(a), mcy - mR * Math.sin(a)]; }, Pf = function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); };
+        var pA = Pm(aS), pB = Pm(aB + sd * 0.08), tip = Pm(aE), bc = Pm(aB), dx2 = tip[0] - bc[0], dy2 = tip[1] - bc[1], dl = Math.hypot(dx2, dy2), nx = -dy2 / dl * hW / 2, ny = dx2 / dl * hW / 2;
+        h += '<path d="M' + Pf(pA) + ' A' + mR + ',' + mR + ' 0 1 ' + (cw ? 1 : 0) + ' ' + Pf(pB) + '" fill="none" stroke="#6d28d9" stroke-width="2.6"/>';
+        h += '<polygon points="' + Pf(tip) + ' ' + Pf([bc[0] + nx, bc[1] + ny]) + ' ' + Pf([bc[0] - nx, bc[1] - ny]) + '" fill="#6d28d9"/>';
+        h += '<text x="' + (mcx + (cw ? 1 : -1) * (mR + 12)) + '" y="' + (mcy + 2) + '" font-size="13" font-weight="700" fill="#6d28d9" text-anchor="' + (cw ? 'start' : 'end') + '" paint-order="stroke" stroke="#fbfaf7" stroke-width="3">M = ' + f(Math.abs(Msec), 0) + (inp.shape === 'strip' ? ' kNm/m' : ' kNm') + '</text>';
       }
       var perp = [];
-      if (Math.abs(r.Ha) > 1e-6) perp.push('H = ' + f(Math.abs(r.Ha), 0));
+      if (Math.abs(Hout) > 1e-6) perp.push('H = ' + f(Math.abs(Hout), 0));
       if (Math.abs(Mout) > 1e-6) perp.push('M = ' + f(Math.abs(Mout), 0) + ' kNm');
       if (perp.length) h += '<text x="18" y="62" font-size="11.5" fill="#6d28d9">Συνιστώσες κάθετα στην τομή: ' + perp.join(', ') + '</text>';
       h += '<circle cx="' + pv + '" cy="' + PY(D) + '" r="4" fill="#c62828" stroke="#fff" stroke-width="1.2"/>';
       if (Math.abs(eb) > 1e-3) h += '<text x="' + pv + '" y="' + (PY(D) - 6) + '" font-size="11" fill="#c62828" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">e = ' + f(Math.abs(eb)) + ' m</text>';
-      if (Math.abs(r.Hb) > 1e-6) {
-        var hs = Math.sign(r.Hb), hy = PY(0) - 30, hl = 64;
+      if (Math.abs(Hin) > 1e-6) {
+        var hs = Math.sign(Hin), hy = PY(0) - 30, hl = 64;
         var p0 = PX(0); h += '<line x1="' + (p0 - hs * (hl + wc / 2)) + '" y1="' + hy + '" x2="' + (p0 - hs * (wc / 2 + 2)) + '" y2="' + hy + '" stroke="#e07b00" stroke-width="3" marker-end="url(#aO)"/>';
-        h += '<text x="' + (p0 - hs * (hl + wc / 2 + 4)) + '" y="' + (hy + 4) + '" font-size="13" font-weight="700" fill="#b45309" text-anchor="' + (hs > 0 ? 'end' : 'start') + '" paint-order="stroke" stroke="#fff" stroke-width="3">H = ' + f(Math.abs(r.Hb), 0) + '</text>';
+        h += '<text x="' + (p0 - hs * (hl + wc / 2 + 4)) + '" y="' + (hy + 4) + '" font-size="13" font-weight="700" fill="#b45309" text-anchor="' + (hs > 0 ? 'end' : 'start') + '" paint-order="stroke" stroke="#fff" stroke-width="3">H = ' + f(Math.abs(Hin), 0) + '</text>';
       }
     }
     if (typeof wlab === 'string') h += wlab;
@@ -1028,7 +1051,7 @@ var V2D = (function () {
     for (var zz = 0; zz <= zBot + 1e-6; zz += step) h += '<line x1="' + (gx1 - 5) + '" y1="' + PY(zz) + '" x2="' + gx1 + '" y2="' + PY(zz) + '" stroke="#334155"/><text x="' + (gx1 - 8) + '" y="' + (PY(zz) + 4) + '" font-size="11" fill="#475569" text-anchor="end">' + (+zz.toFixed(1)) + '</text>';
     h += '<text transform="translate(16,' + (top + zBot * s / 2) + ') rotate(-90)" font-size="11.5" fill="#475569" text-anchor="middle">βάθος z (m)</text>';
     // τίτλος
-    h += '<text x="18" y="24" font-size="15" font-weight="700" fill="#0f172a">Τομή ' + si.axis + '</text>';
+    h += '<text x="18" y="24" font-size="15" font-weight="700" fill="#0f172a">Τομή ' + si.axis + (okc && !gov ? '<tspan font-size="12" font-weight="600" fill="#b45309">  ·  χωρίς μηχανισμό: η αστοχία αναπτύσσεται κατά ' + si.gdir + ' (b′ = ' + f(r.eff.b) + ' m)</tspan>' : '') + '</text>';
     if (r.f) h += '<text x="18" y="43" font-size="12" fill="#475569">' + BC.METHODS[r.mid].label + ' · ' + (r.an === 'ESA' ? 'ενεργές τάσεις (ESA)' : 'ολικές τάσεις (TSA)') + (okc ? ' · φ = ' + f(r.phi, 1) + '°, c = ' + f(r.c, 1) + ' kPa (' + (r.f.mean ? 'μέσες' : 'χαρακτηριστικές') + ' τιμές)' : '') + '</text>';
     if (!r.ok) h += '<text x="' + (VW / 2) + '" y="' + (VH - 30) + '" font-size="16" font-weight="700" fill="#b91c1c" text-anchor="middle">' + esc(r.err || '') + '</text>';
     return h + '</svg>';
@@ -1674,7 +1697,7 @@ var REP = (function () {
     h += '<h2>5. Σύγκριση μεθόδων</h2>' + compareHTML(all, null) + '<p class="note">q<sub>ult</sub> σε kPa, R<sub>d</sub> και E<sub>d</sub> σε ' + uf + '. Τρόπος Β: στη στήλη R<sub>d</sub> το επιτρεπόμενο φορτίο V<sub>επ</sub> = A′·q<sub>επ</sub>, στη στήλη E<sub>d</sub> το φορτίο λειτουργίας V<sub>k</sub> και στην τελευταία ο FS. DIN 4017 + DIN 1054: R<sub>d</sub> = R<sub>n,k</sub>/γ<sub>R,v</sub> και E<sub>d</sub> = N<sub>d</sub>. Ο Τρόπος Α (ΕΛΟΤ ΕΝ 1997-1) και το DIN 1054 εφαρμόζουν και τα δύο DA2*· διαφέρουν στους συντελεστές κλίσης (όρος συνοχής) και στις καταστάσεις σχεδιασμού.</p>';
     h += '<h2>6. Παραδοχές και αναφορές</h2><ul>' +
       '<li>DIN 4017:2006-03, Baugrund – Berechnung des Grundbruchwiderstands von Flachgründungen· DIN 1054:2010-12 (επιμέρους συντελεστές, προσέγγιση DA2*).</li>' +
-      '<li>ΕΛΟΤ ΕΝ 1997-1:2004 και Εθνικό Προσάρτημα: Τρόπος Ανάλυσης DA-2* για τις επιφανειακές θεμελιώσεις (A1 + M1 + R2: γ<sub>G</sub> = 1.35, γ<sub>Q</sub> = 1.50, γ<sub>R;v</sub> = 1.40, γ<sub>R;h</sub> = 1.10), DA-3 μόνο για την ολική ευστάθεια· σεισμική κατάσταση γ<sub>E</sub> = γ<sub>M</sub> = γ<sub>R</sub> = 1.0. Φορτικές Καταστάσεις LC 2 και LC 3 με μειωμένους συντελεστές.</li>' +
+      '<li>ΕΛΟΤ ΕΝ 1997-1:2004 και Εθνικό Προσάρτημα: Τρόπος Ανάλυσης DA-2* για τις επιφανειακές θεμελιώσεις (A1 + M1 + R2: γ<sub>G</sub> = 1.35, γ<sub>Q</sub> = 1.50, γ<sub>R;v</sub> = 1.40, γ<sub>R;h</sub> = 1.10), DA-3 μόνο για την ολική ευστάθεια· σεισμική κατάσταση γ<sub>E</sub> = γ<sub>M</sub> = γ<sub>R</sub> = 1.0. Συνδυασμοί φορτίσεων LC 2 και LC 3 με μειωμένους συντελεστές.</li>' +
       '<li>EN 1997-1:2004, Παράρτημα D: τύποι φέρουσας ικανότητας που χρησιμοποιούνται στη μέθοδο ΕΛΟΤ ΕΝ 1997-1.</li>' +
       '<li>Τρόπος Β: q<sub>ult</sub> κατά DIN 4017:2006 με τις μέσες τιμές των παραμέτρων και τα φορτία λειτουργίας (εκκεντρότητα και κλίση H/V από αυτά)· FS = (q<sub>ult</sub> − γ<sub>1</sub>d)/(V/A′ − γ<sub>1</sub>d) ≥ FS<sub>απ</sub> (συνήθως 3)· ολίσθηση FS<sub>ολ</sub> ≥ 1.5.</li>' +
       '<li>Ενεργές διαστάσεις κατά Meyerhof· για κυκλικό θεμέλιο με εκκεντρότητα, ισοδύναμο ορθογώνιο ίσου εμβαδού με το φακοειδές ενεργό εμβαδόν.</li>' +
@@ -1754,7 +1777,7 @@ var REP = (function () {
       G: ld({ V: 260, HB: 70, MB: -40 }), Q: ld({ V: 20, HB: 25, MB: 20 }), method: 'GR', sit: 'P', an: 'ESA', avg: 'din' } }
   ];
   var KEY = 'bearing-din4017-ec7-v4';
-  var st, ui = { tab: '2d', open: {}, all: null, r: null, ecc: null }, raf = 0;
+  var st, ui = { tab: '2d', sec: 'auto', open: {}, all: null, r: null, ecc: null }, raf = 0;
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   /* συμπλήρωση πεδίων που λείπουν (παλαιότερα αρχεία .json): μέση τιμή = χαρακτηριστική */
@@ -1899,7 +1922,17 @@ var REP = (function () {
     if (r.ok && r.sl.util > 1) w.push('<div class="w bad">Ο έλεγχος ολίσθησης δεν ικανοποιείται (' + (r.f.code === 'CL' ? 'FS<sub>ολ</sub> = ' + f(r.sl.FS, 2) + ' < 1.5' : 'Λ<sub>h</sub> = ' + f(r.sl.util, 2)) + ').</div>');
     $('warns').innerHTML = w.join('');
     // προβολές
-    $('v2').innerHTML = V2D.draw(st, r, { mech: $('o2mech').checked, press: $('o2press').checked });
+    var rl = st.shape === 'rect' || st.shape === 'square';
+    $('o2dir').classList.toggle('hide', !rl);
+    // κουμπιά κατά B / κατά L: προεπιλογή η κρίσιμη διεύθυνση (αστοχίας), που σημειώνεται με κόκκινο
+    var gdir = V2D.secInfo(st, r).gdir;
+    seg('o2dir', ui.sec === 'B' || ui.sec === 'L' ? ui.sec : gdir, function (v) { ui.sec = v; render(); });
+    $('o2dir').querySelectorAll('button').forEach(function (b) {
+      var c = b.dataset.v === gdir;
+      b.classList.toggle('crit', c);
+      b.title = (b.dataset.v === 'B' ? 'Τομή κατά x (πλάτος B)' : 'Τομή κατά y (μήκος L)') + (c ? ' · κρίσιμη διεύθυνση: εδώ αναπτύσσεται η αστοχία (μηχανισμός)' : '');
+    });
+    $('v2').innerHTML = V2D.draw(st, r, opt2d());
     if (ui.tab !== '2d') { ensure3d(); V3D.update(st, r); }
     // βήματα
     var openNow = {}; document.querySelectorAll('#steps details').forEach(function (d, i) { openNow[i] = d.open; });
@@ -1909,6 +1942,7 @@ var REP = (function () {
     $('cmp').innerHTML = REP.compareHTML(all, r);
     $('ecc').innerHTML = REP.checksHTML(ecc);
   }
+  function opt2d() { return { mech: $('o2mech').checked, press: $('o2press').checked, dir: ui.sec === 'B' || ui.sec === 'L' ? ui.sec : undefined }; }
   var has3d = false;
   function ensure3d() { if (!has3d) { has3d = true; V3D.init($('v3')); } V3D.resize(); }
   function setTab(v) {
@@ -1941,7 +1975,7 @@ var REP = (function () {
       PRESETS.forEach(function (p, i) { if (!!p.ex !== g[1]) return; var o = document.createElement('option'); o.value = i; o.textContent = p.name; og.appendChild(o); });
       $('preset').appendChild(og);
     });
-    $('preset').onchange = function () { var i = this.value; if (i === '') return; st = norm(clone(PRESETS[+i].d)); st.title = PRESETS[+i].name; fillForm(); ui.open = {}; changed(); this.value = ''; if (V3D.ready()) setTimeout(function () { V3D.setView('iso'); }, 50); };
+    $('preset').onchange = function () { var i = this.value; if (i === '') return; st = norm(clone(PRESETS[+i].d)); st.title = PRESETS[+i].name; fillForm(); ui.open = {}; ui.sec = 'auto'; changed(); this.value = ''; if (V3D.ready()) setTimeout(function () { V3D.setView('iso'); }, 50); };
     fillForm();
     document.querySelector('.side').addEventListener('input', readForm);
     document.querySelector('.side').addEventListener('change', readForm);
@@ -1961,7 +1995,7 @@ var REP = (function () {
     [['o3layers', 'layers'], ['o3mech', 'mech'], ['o3water', 'water'], ['o3cut', 'cut'], ['o3press', 'press'], ['o3labels', 'labels']].forEach(function (p) { $(p[0]).onchange = function () { V3D.setOpt(p[1], this.checked); }; });
     document.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () { V3D.setView(b.dataset.view); }; });
     $('v3spin').onclick = function () { V3D.setOpt('spin', !V3D.opts.spin); };
-    $('dlSvg').onclick = function () { download('tomi_ferousa.svg', V2D.draw(st, ui.r, { mech: $('o2mech').checked, press: $('o2press').checked }), 'image/svg+xml'); };
+    $('dlSvg').onclick = function () { download('tomi_ferousa.svg', V2D.draw(st, ui.r, opt2d()), 'image/svg+xml'); };
     $('dlPng').onclick = function () { var u = V3D.snapshot(1600, 1000); if (!u) return; var a = document.createElement('a'); a.href = u; a.download = 'ferousa_3d.png'; a.click(); };
     $('btnReport').onclick = openReport;
     $('btnSave').onclick = function () { download('ferousa_ikanotita.json', JSON.stringify(st, null, 1), 'application/json'); };
